@@ -16,6 +16,15 @@
   } from "../../../packages/shared/menu";
   const menuOnly = import.meta.env.VITE_MENU_ONLY === "1";
   const cloudflare = import.meta.env.VITE_DEPLOY_CLOUDFLARE === "1";
+  type InstallPromptEvent = Event & {
+    prompt: () => Promise<void>;
+    userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+  };
+  let installPrompt = $state<InstallPromptEvent | null>(null);
+  let installOffer = $state(false);
+  let installed = $state(window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
+  let installButton = $state<HTMLButtonElement>();
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
   let menu = $state<MenuItem[]>(seedMenu),
     category = $state("All"),
     hindi = $state(localStorage.getItem("dhaba-language") !== "en"),
@@ -96,6 +105,29 @@
   function dismiss() {
     welcome = false;
     sessionStorage.setItem("dhaba-welcomed", "1");
+    offerInstall();
+  }
+  function offerInstall() {
+    if (installed || localStorage.getItem("dhaba-install-dismissed") === "1") return;
+    installOffer = true;
+    tick().then(() => installButton?.focus());
+  }
+  function dismissInstall() {
+    installOffer = false;
+    localStorage.setItem("dhaba-install-dismissed", "1");
+  }
+  async function installApp() {
+    if (!installPrompt) { dismissInstall(); return; }
+    const prompt = installPrompt;
+    installPrompt = null;
+    try {
+      await prompt.prompt();
+      const choice = await prompt.userChoice;
+      if (choice.outcome === "accepted") installed = true;
+      dismissInstall();
+    } catch {
+      installOffer = true;
+    }
   }
   async function fetchMenu() {
     try {
@@ -168,7 +200,7 @@
       .filter((l) => l.quantity > 0);
   }
   $effect(() => {
-    document.documentElement.classList.toggle("dialog-open", welcome || !!sheetItem);
+    document.documentElement.classList.toggle("dialog-open", welcome || installOffer || !!sheetItem);
     return () => document.documentElement.classList.remove("dialog-open");
   });
   function checkout() {
@@ -260,7 +292,16 @@
     window.addEventListener("offline", onOnline);
     const onPopState = () => closeItem(true);
     window.addEventListener("popstate", onPopState);
+    const onInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      installPrompt = event as InstallPromptEvent;
+      if (!welcome) offerInstall();
+    };
+    const onInstalled = () => { installed = true; installOffer = false; installPrompt = null; };
+    window.addEventListener("beforeinstallprompt", onInstallPrompt);
+    window.addEventListener("appinstalled", onInstalled);
     if (welcome) tick().then(() => dismissButton?.focus());
+    else offerInstall();
     const poll = setInterval(() => {
       if (cloudflare && online) void fetchMenu();
       if (
@@ -276,6 +317,8 @@
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOnline);
       window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("beforeinstallprompt", onInstallPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
     };
   });
   function welcomeKeys(e: KeyboardEvent) {
@@ -287,6 +330,10 @@
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
       }
+      return;
+    }
+    if (installOffer) {
+      if (e.key === "Escape") { e.preventDefault(); dismissInstall(); }
       return;
     }
     if (!welcome) return;
@@ -312,11 +359,14 @@
 <div
   class="customer-shell"
   class:inner-screen={view !== "menu"}
-  inert={welcome || !!sheetItem}
+  inert={welcome || installOffer || !!sheetItem}
 >
   <header class="app-header">
     <div class="header-brand"><BowlMark/><div><strong>Maurya Dhaba</strong><small>घर जैसा स्वाद</small></div></div>
-    <button class="language-toggle" onclick={()=>hindi=!hindi} aria-label="Change language"><span class:active={hindi}>हिंदी</span><span class:active={!hindi}>EN</span></button>
+    <div class="header-actions">
+      {#if !installed}<button class="install-header-button" onclick={() => (installOffer = true)} aria-label={hindi ? "ऐप इंस्टॉल करें" : "Install app"}><Icon name="download" size={18}/><span>{hindi ? "इंस्टॉल" : "Install"}</span></button>{/if}
+      <button class="language-toggle" onclick={()=>hindi=!hindi} aria-label="Change language"><span class:active={hindi}>हिंदी</span><span class:active={!hindi}>EN</span></button>
+    </div>
   </header>
   <main class="main-wrap">
     {#if !menuOnly && (!online || !connected)}<div class="connection-note">
@@ -626,6 +676,19 @@
       </div>
     </div>
   </div>{/if}
+{#if installOffer && !welcome}<div class="install-overlay">
+  <div class="install-card" role="dialog" aria-modal="true" aria-labelledby="install-title">
+    <button class="install-close" aria-label={hindi ? "बंद करें" : "Close"} onclick={dismissInstall}><Icon name="close" size={18}/></button>
+    <img src="/icon-192.png" alt="" width="64" height="64" />
+    <h2 id="install-title">{hindi ? "Maurya Dhaba ऐप इंस्टॉल करें" : "Install Maurya Dhaba"}</h2>
+    <p>{hindi ? "मेन्यू और ऑर्डर अपने फोन की होम स्क्रीन से खोलें।" : "Open the menu and place orders from your home screen."}</p>
+    {#if ios && !installPrompt}<p class="install-instructions">{hindi ? "Safari में Share दबाएँ, फिर ‘Add to Home Screen’ चुनें।" : "In Safari, tap Share, then Add to Home Screen."}</p>
+    {:else if !installPrompt}<p class="install-instructions">{hindi ? "ब्राउज़र मेन्यू में ‘Install app’ या ‘Add to Home screen’ चुनें।" : "Use your browser menu and choose Install app or Add to Home screen."}</p>{/if}
+    {#if installPrompt}<button bind:this={installButton} class="install-primary" onclick={installApp}>{hindi ? "ऐप इंस्टॉल करें" : "Install app"}</button>
+    {:else}<button bind:this={installButton} class="install-primary" onclick={dismissInstall}>{hindi ? "ठीक है" : "Got it"}</button>{/if}
+    <button class="install-later" onclick={dismissInstall}>{hindi ? "अभी नहीं" : "Not now"}</button>
+  </div>
+</div>{/if}
 {#if notice}<div class="toast" role="status">
     <Icon name="check" size={18} />{notice}
   </div>{/if}

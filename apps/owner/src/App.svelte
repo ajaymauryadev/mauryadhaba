@@ -17,7 +17,7 @@
   let authenticated = $state(false),
     loading = $state(true),
     setup = $state(false),
-    username = $state(""),
+    username = $state(cloudflare ? "ajaymauryadev" : ""),
     password = $state(""),
     setupKey = $state(""),
     error = $state(""),
@@ -474,7 +474,7 @@
             required
             minlength="3"
             autocomplete="username"
-            placeholder="Your counter username"
+            placeholder={cloudflare ? "ajaymauryadev" : "Your counter username"}
           />
         </label><label>
           Password<input

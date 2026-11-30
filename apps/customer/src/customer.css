@@ -50,7 +50,9 @@
 :root{--wine:#165c3d;--burgundy:#165c3d;--plum:#124730;--ivory:#f5f7f8;--gold:#d9a441;--ink:#17212b;--muted:#667085;--border:#e3e8ec;--sans:DhabaHindi,"Nirmala UI","Segoe UI",Arial,sans-serif}
 html,body,#app{min-width:320px;background:var(--ivory)}
 .customer-shell{max-width:760px;margin:auto;background:var(--ivory);padding-bottom:calc(150px + env(safe-area-inset-bottom))}
-.app-header{height:72px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:#fff;border-bottom:1px solid var(--border)}
+.app-header{position:sticky;top:0;z-index:70;height:72px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:#fff;border-bottom:1px solid var(--border);box-shadow:0 2px 10px #17212b0d}
+.app-header .header-actions{display:flex;align-items:center;gap:7px}
+.install-header-button{display:flex;align-items:center;gap:4px;min-height:39px;padding:5px 8px;border:1px solid #b8d7c5;border-radius:9px;background:#eaf5ee;color:var(--wine);font:700 13px var(--sans);white-space:nowrap}
 .header-brand{display:flex;align-items:center;gap:8px;min-width:0}.header-brand>svg{width:39px;height:39px;color:var(--wine)}.header-brand>div{display:grid;line-height:1.2}.header-brand strong{font-size:17px;white-space:nowrap}.header-brand small{font-size:12px;color:var(--muted)}
 .customer-shell .language-toggle{display:flex;flex:none;min-height:39px;padding:3px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--ink)}.customer-shell .language-toggle span{padding:7px;border-radius:6px}.customer-shell .language-toggle .active{background:var(--wine);color:#fff}
 .customer-shell .main-wrap{position:static;width:100%;max-width:none;margin:0;padding:13px 13px 24px;background:var(--ivory);border:0;border-radius:0}
@@ -86,6 +88,11 @@ html,body,#app{min-width:320px;background:var(--ivory)}
 .food-title p{font-size:13px;color:#475467}.browse-prices span{color:#475467}.choose-hint{color:#475467}.portion-options span{font-weight:650}.customer-shell .menu-heading p{color:#475467}
 @media(max-width:350px){.welcome-card{padding:23px 16px 16px}.welcome-inner h2{font-size:23px}.welcome-copy{font-size:13px}.food-title p{font-size:12px}.browse-prices span{font-size:10px}}
 button:focus-visible,a:focus-visible{outline:3px solid var(--wine);outline-offset:3px}
+.install-overlay{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:#17212b99;backdrop-filter:blur(3px)}
+.install-card{position:relative;width:min(360px,100%);padding:24px 20px 18px;border-radius:17px;background:#fff;box-shadow:0 20px 50px #17212b33;text-align:center;color:var(--ink)}
+.install-card>img{border-radius:13px}.install-card h2{margin:10px 0 7px;font:750 21px/1.3 var(--sans)}.install-card p{margin:0 0 14px;font:400 15px/1.5 var(--sans);color:#475467}.install-card .install-instructions{padding:10px;border-radius:9px;background:#eaf5ee;color:var(--wine)}
+.install-close{position:absolute;top:10px;right:10px;width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--ivory);color:var(--ink)}
+.install-primary{width:100%;min-height:48px;border:0;border-radius:9px;background:var(--wine);color:#fff;font:750 16px var(--sans)}.install-later{min-height:44px;margin-top:5px;padding:8px 14px;border:0;background:transparent;color:#475467;font:650 14px var(--sans)}
 .item-open{min-height:44px}.visual-categories button{min-height:44px}
 
 /* Order mode keeps browse rows intact; editing happens in one focused sheet. */
