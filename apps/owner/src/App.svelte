@@ -476,6 +476,7 @@
             autocomplete="username"
             placeholder={cloudflare ? "ajaymauryadev" : "Your counter username"}
           />
+          {#if cloudflare && !setup}<small class="login-hint">Account username: ajaymauryadev</small>{/if}
         </label><label>
           Password<input
             type="password"
