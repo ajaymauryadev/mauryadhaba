@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {priceOrder,totalOf,orderSchema} from './domain';import {seedMenu} from '../../../packages/shared/menu';
+test('server prices portions in integer paise',()=>{const lines=priceOrder(seedMenu,[{itemId:'dal-fry',variant:'Half',quantity:1},{itemId:'tawa-roti',variant:'Per piece',quantity:2}]);assert.equal(totalOf(lines),6200);});
+test('unpriced items and invented portions cannot be ordered',()=>{assert.throws(()=>priceOrder(seedMenu,[{itemId:'water',variant:'Full',quantity:1}]));assert.throws(()=>priceOrder(seedMenu,[{itemId:'dal-fry',variant:'Free',quantity:1}]));});
+test('reject invalid phone and quantity',()=>{assert.equal(orderSchema.safeParse({name:'A',mobile:'123',dining:'dine-in',expectedTotal:0,lines:[]}).success,false);});

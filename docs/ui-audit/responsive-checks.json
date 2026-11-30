@@ -1,0 +1,632 @@
+[
+  {
+    "screen": "customer-welcome",
+    "requested": 320,
+    "client": 320,
+    "scroll": 305,
+    "viewportHeight": 844,
+    "width": 320,
+    "pass": true
+  },
+  {
+    "screen": "customer-welcome",
+    "requested": 360,
+    "client": 360,
+    "scroll": 345,
+    "viewportHeight": 844,
+    "width": 360,
+    "pass": true
+  },
+  {
+    "screen": "customer-welcome",
+    "requested": 375,
+    "client": 375,
+    "scroll": 360,
+    "viewportHeight": 844,
+    "width": 375,
+    "pass": true
+  },
+  {
+    "screen": "customer-welcome",
+    "requested": 390,
+    "client": 390,
+    "scroll": 375,
+    "viewportHeight": 844,
+    "width": 390,
+    "pass": true
+  },
+  {
+    "screen": "customer-welcome",
+    "requested": 412,
+    "client": 412,
+    "scroll": 397,
+    "viewportHeight": 844,
+    "width": 412,
+    "pass": true
+  },
+  {
+    "screen": "customer-welcome",
+    "requested": 430,
+    "client": 430,
+    "scroll": 415,
+    "viewportHeight": 844,
+    "width": 430,
+    "pass": true
+  },
+  {
+    "screen": "customer-menu",
+    "requested": 320,
+    "client": 305,
+    "scroll": 305,
+    "viewportHeight": 844,
+    "width": 320,
+    "pass": true
+  },
+  {
+    "screen": "customer-menu",
+    "requested": 360,
+    "client": 345,
+    "scroll": 345,
+    "viewportHeight": 844,
+    "width": 360,
+    "pass": true
+  },
+  {
+    "screen": "customer-menu",
+    "requested": 375,
+    "client": 360,
+    "scroll": 360,
+    "viewportHeight": 844,
+    "width": 375,
+    "pass": true
+  },
+  {
+    "screen": "customer-menu",
+    "requested": 390,
+    "client": 375,
+    "scroll": 375,
+    "viewportHeight": 844,
+    "width": 390,
+    "pass": true
+  },
+  {
+    "screen": "customer-menu",
+    "requested": 412,
+    "client": 397,
+    "scroll": 397,
+    "viewportHeight": 844,
+    "width": 412,
+    "pass": true
+  },
+  {
+    "screen": "customer-menu",
+    "requested": 430,
+    "client": 415,
+    "scroll": 415,
+    "viewportHeight": 844,
+    "width": 430,
+    "pass": true
+  },
+  {
+    "screen": "customer-menu",
+    "requested": 768,
+    "client": 753,
+    "scroll": 753,
+    "viewportHeight": 844,
+    "width": 768,
+    "pass": true
+  },
+  {
+    "screen": "customer-menu",
+    "requested": 1024,
+    "client": 1009,
+    "scroll": 1009,
+    "viewportHeight": 844,
+    "width": 1024,
+    "pass": true
+  },
+  {
+    "screen": "customer-menu",
+    "requested": 1440,
+    "client": 1425,
+    "scroll": 1425,
+    "viewportHeight": 844,
+    "width": 1440,
+    "pass": true
+  },
+  {
+    "screen": "customer-portions",
+    "requested": 320,
+    "client": 320,
+    "scroll": 305,
+    "viewportHeight": 844,
+    "width": 320,
+    "pass": true
+  },
+  {
+    "screen": "customer-portions",
+    "requested": 360,
+    "client": 360,
+    "scroll": 345,
+    "viewportHeight": 844,
+    "width": 360,
+    "pass": true
+  },
+  {
+    "screen": "customer-portions",
+    "requested": 375,
+    "client": 375,
+    "scroll": 360,
+    "viewportHeight": 844,
+    "width": 375,
+    "pass": true
+  },
+  {
+    "screen": "customer-portions",
+    "requested": 390,
+    "client": 390,
+    "scroll": 375,
+    "viewportHeight": 844,
+    "width": 390,
+    "pass": true
+  },
+  {
+    "screen": "customer-portions",
+    "requested": 412,
+    "client": 412,
+    "scroll": 397,
+    "viewportHeight": 844,
+    "width": 412,
+    "pass": true
+  },
+  {
+    "screen": "customer-portions",
+    "requested": 430,
+    "client": 430,
+    "scroll": 415,
+    "viewportHeight": 844,
+    "width": 430,
+    "pass": true
+  },
+  {
+    "screen": "customer-checkout",
+    "requested": 320,
+    "client": 305,
+    "scroll": 305,
+    "viewportHeight": 844,
+    "width": 320,
+    "pass": true
+  },
+  {
+    "screen": "customer-checkout",
+    "requested": 360,
+    "client": 345,
+    "scroll": 345,
+    "viewportHeight": 844,
+    "width": 360,
+    "pass": true
+  },
+  {
+    "screen": "customer-checkout",
+    "requested": 375,
+    "client": 360,
+    "scroll": 360,
+    "viewportHeight": 844,
+    "width": 375,
+    "pass": true
+  },
+  {
+    "screen": "customer-checkout",
+    "requested": 390,
+    "client": 375,
+    "scroll": 375,
+    "viewportHeight": 844,
+    "width": 390,
+    "pass": true
+  },
+  {
+    "screen": "customer-checkout",
+    "requested": 412,
+    "client": 397,
+    "scroll": 397,
+    "viewportHeight": 844,
+    "width": 412,
+    "pass": true
+  },
+  {
+    "screen": "customer-checkout",
+    "requested": 430,
+    "client": 415,
+    "scroll": 415,
+    "viewportHeight": 844,
+    "width": 430,
+    "pass": true
+  },
+  {
+    "screen": "customer-checkout",
+    "requested": 768,
+    "client": 753,
+    "scroll": 753,
+    "viewportHeight": 844,
+    "width": 768,
+    "pass": true
+  },
+  {
+    "screen": "customer-checkout",
+    "requested": 1024,
+    "client": 1009,
+    "scroll": 1009,
+    "viewportHeight": 844,
+    "width": 1024,
+    "pass": true
+  },
+  {
+    "screen": "customer-checkout",
+    "requested": 1440,
+    "client": 1425,
+    "scroll": 1425,
+    "viewportHeight": 844,
+    "width": 1440,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-general",
+    "requested": 320,
+    "actual": 320,
+    "client": 305,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 305,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-general",
+    "requested": 360,
+    "actual": 360,
+    "client": 345,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 345,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-general",
+    "requested": 375,
+    "actual": 375,
+    "client": 360,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 360,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-general",
+    "requested": 390,
+    "actual": 390,
+    "client": 375,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 375,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-general",
+    "requested": 412,
+    "actual": 412,
+    "client": 397,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 397,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-general",
+    "requested": 430,
+    "actual": 430,
+    "client": 415,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 415,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-general",
+    "requested": 768,
+    "actual": 768,
+    "client": 753,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 753,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-general",
+    "requested": 1024,
+    "actual": 1024,
+    "client": 1009,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 1009,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-general",
+    "requested": 1440,
+    "actual": 1440,
+    "client": 1425,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 1425,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-sound",
+    "requested": 320,
+    "actual": 320,
+    "client": 305,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 305,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-sound",
+    "requested": 360,
+    "actual": 360,
+    "client": 345,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 345,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-sound",
+    "requested": 375,
+    "actual": 375,
+    "client": 360,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 360,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-sound",
+    "requested": 390,
+    "actual": 390,
+    "client": 375,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 375,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-sound",
+    "requested": 412,
+    "actual": 412,
+    "client": 397,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 397,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-sound",
+    "requested": 430,
+    "actual": 430,
+    "client": 415,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 415,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-sound",
+    "requested": 768,
+    "actual": 768,
+    "client": 753,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 753,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-sound",
+    "requested": 1024,
+    "actual": 1024,
+    "client": 1009,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 1009,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-sound",
+    "requested": 1440,
+    "actual": 1440,
+    "client": 1425,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 1425,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-qr",
+    "requested": 320,
+    "actual": 320,
+    "client": 305,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 305,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-qr",
+    "requested": 360,
+    "actual": 360,
+    "client": 345,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 345,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-qr",
+    "requested": 375,
+    "actual": 375,
+    "client": 360,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 360,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-qr",
+    "requested": 390,
+    "actual": 390,
+    "client": 375,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 375,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-qr",
+    "requested": 412,
+    "actual": 412,
+    "client": 397,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 397,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-qr",
+    "requested": 430,
+    "actual": 430,
+    "client": 415,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 415,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-qr",
+    "requested": 768,
+    "actual": 768,
+    "client": 753,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 753,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-qr",
+    "requested": 1024,
+    "actual": 1024,
+    "client": 1009,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 1009,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-qr",
+    "requested": 1440,
+    "actual": 1440,
+    "client": 1425,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 1425,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-account",
+    "requested": 320,
+    "actual": 320,
+    "client": 320,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 320,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-account",
+    "requested": 360,
+    "actual": 360,
+    "client": 360,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 360,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-account",
+    "requested": 375,
+    "actual": 375,
+    "client": 375,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 375,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-account",
+    "requested": 390,
+    "actual": 390,
+    "client": 390,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 390,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-account",
+    "requested": 412,
+    "actual": 412,
+    "client": 412,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 412,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-account",
+    "requested": 430,
+    "actual": 430,
+    "client": 430,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 430,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-account",
+    "requested": 768,
+    "actual": 768,
+    "client": 768,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 768,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-account",
+    "requested": 1024,
+    "actual": 1024,
+    "client": 1024,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 1024,
+    "pass": true
+  },
+  {
+    "screen": "owner-settings-account",
+    "requested": 1440,
+    "actual": 1440,
+    "client": 1440,
+    "dialog": "",
+    "heading": "सेटिंग्स और QR",
+    "scroll": 1440,
+    "pass": true
+  }
+]

@@ -1,0 +1,5 @@
+import {z} from 'zod';
+import type {MenuItem,CartLine} from '../../../packages/shared/menu';
+export const orderSchema=z.object({name:z.string().trim().min(2).max(70),mobile:z.string().regex(/^[6-9]\d{9}$/),dining:z.literal('dine-in'),table:z.string().trim().max(30).default(''),note:z.string().trim().max(300).default(''),expectedTotal:z.number().int().positive(),lines:z.array(z.object({itemId:z.string().max(80),variant:z.string().max(50),quantity:z.number().int().min(1).max(50)})).min(1).max(50)});
+export function priceOrder(menu:MenuItem[],lines:{itemId:string;variant:string;quantity:number}[]) {return lines.map(line=>{const item=menu.find(i=>i.id===line.itemId);const variant=item?.variants.find(v=>v.name===line.variant);if(!item?.available||!variant||variant.price<=0)throw new Error('An item is unavailable. Please update your order.');return {...line,price:variant.price,name:item.name,hindi:item.hindi,image:item.image} satisfies CartLine;});}
+export const totalOf=(lines:CartLine[])=>lines.reduce((t,l)=>t+l.price*l.quantity,0);
