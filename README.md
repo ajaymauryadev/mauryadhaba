@@ -2,17 +2,16 @@
 
 Mobile-first green and white UI, with separate Svelte customer and counter applications.
 
-## Public menu on Cloudflare Pages
+## Hosted customer and counter apps
 
-The Cloudflare Pages deployment serves the customer menu in browse-only mode. It uses the seeded dishes in `packages/shared/menu.ts`; online ordering, owner management, and live prices require a separately hosted API and database. Confirm the sample prices and availability at the counter before printing the QR poster.
+The customer menu and ordering app is at https://mauryadhaba.pages.dev/. The owner dashboard is at https://mauryadhaba.pages.dev/admin/. Both use Cloudflare Pages Functions and D1 on the same origin. The first owner account was created with a generated password stored locally in the ignored `.owner-credentials` file; change it after signing in. Confirm the seeded prices and availability before accepting real orders.
 
 ```powershell
-$env:VITE_MENU_ONLY='1'
-npm run build
+node scripts/build-cloudflare.mjs
 npx wrangler pages deploy dist/customer --project-name mauryadhaba --branch main
 ```
 
-The printable customer QR poster is in `docs/customer-menu-qr.png` after the production URL is set. Keep the QR pointed at the stable `pages.dev` domain or your eventual custom domain.
+The printable customer QR is in `docs/customer-menu-qr.png`. Keep it pointed at the stable `pages.dev` domain or your eventual custom domain. Cloudflare production uses five-second owner polling for new orders and 15-second customer order-status polling; the browser must stay open for sound alerts.
 
 ## Run locally
 
@@ -44,7 +43,7 @@ npm test
 
 ## Production configuration and limitations
 
-Copy `.env.example` to `.env`. Set MongoDB URI, HTTPS customer URL, owner origin, a random setup key and `NODE_ENV=production`. Run the API behind an HTTPS reverse proxy, serving each compiled frontend on its own origin and proxying `/api` and `/socket.io` to the API. Adjust the development-only counter/customer links in `App.svelte` to deployed addresses. Never use a sleeping backend for immediate order alerts.
+For the standalone Node API, copy `.env.example` to `.env`. Set MongoDB URI, HTTPS customer URL, owner origin, a random setup key and `NODE_ENV=production`. Run it behind an HTTPS reverse proxy, serving each compiled frontend on its own origin and proxying `/api` and `/socket.io` to the API. Cloudflare deployment uses the separate Pages Functions/D1 adapter and does not need MongoDB.
 
 The provided MongoDB adapter stores menu, owner, orders and settings. Its mutation queue and login sessions are single-process: run one API instance; restarts require owner login. A multi-instance production rollout needs a database-native order transaction/idempotency repository and shared sessions. MongoDB integration has not been exercised against a running database here. Backup, monitoring, restore procedures and HTTPS deployment remain deployment work.
 

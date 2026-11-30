@@ -15,6 +15,7 @@
     type Settings,
   } from "../../../packages/shared/menu";
   const menuOnly = import.meta.env.VITE_MENU_ONLY === "1";
+  const cloudflare = import.meta.env.VITE_DEPLOY_CLOUDFLARE === "1";
   let menu = $state<MenuItem[]>(seedMenu),
     category = $state("All"),
     hindi = $state(localStorage.getItem("dhaba-language") !== "en"),
@@ -230,6 +231,7 @@
     } catch {}
   }
   function track(token: string) {
+    if (cloudflare) { void refreshOrder(token); return; }
     tracker?.disconnect();
     tracker = io({ auth: { tracking: token } });
     tracker.on("connect", () => refreshOrder(token));
@@ -240,8 +242,10 @@
       connected = true;
     } else {
       fetchMenu();
-      socket = io();
-      socket.on("menu:changed", fetchMenu);
+      if (!cloudflare) {
+        socket = io();
+        socket.on("menu:changed", fetchMenu);
+      }
       const token = localStorage.getItem("dhaba-order");
       if (token) {
         refreshOrder(token);
@@ -258,6 +262,7 @@
     window.addEventListener("popstate", onPopState);
     if (welcome) tick().then(() => dismissButton?.focus());
     const poll = setInterval(() => {
+      if (cloudflare && online) void fetchMenu();
       if (
         currentOrder &&
         ["pending", "preparing"].includes(currentOrder.status)

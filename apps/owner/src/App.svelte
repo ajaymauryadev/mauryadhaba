@@ -13,6 +13,7 @@
     type Order,
     type Settings,
   } from "../../../packages/shared/menu";
+  const cloudflare = import.meta.env.VITE_DEPLOY_CLOUDFLARE === "1";
   let authenticated = $state(false),
     loading = $state(true),
     setup = $state(false),
@@ -32,7 +33,7 @@
       dineIn: true,
       parcel: false,
       tableRequired: false,
-      publicUrl: "http://localhost:5173",
+      publicUrl: cloudflare ? location.origin : "http://localhost:5173",
       retentionDays: 30,
     }),
     menuFilter = $state("All"),
@@ -105,7 +106,7 @@
     toast = text;
     setTimeout(() => (toast = ""), 3000);
   };
-  async function load() {
+  async function load(notify = false) {
     try {
       const [data, list] = await Promise.all([
         api("/menu"),
@@ -114,6 +115,22 @@
       menu = data.items;
       settings = data.settings;
       orders = list;
+      if (notify) {
+        const fresh = (list as Order[]).filter(o => o.status === "pending" && !seen.has(o.id));
+        for (const order of fresh) {
+          seen.add(order.id);
+          if (!alert) {
+            alert = order;
+            countdown = Math.min(30, Math.max(5, duration));
+            if (soundEnabled) startRing();
+            clearInterval(timer);
+            timer = setInterval(() => {
+              countdown--;
+              if (countdown <= 0) { stopRing(); clearInterval(timer); }
+            }, 1000);
+          }
+        }
+      }
     } catch (e) {
       error = String(e);
     }
@@ -135,6 +152,8 @@
   }
   async function connect() {
     await load();
+    orders.forEach(o => seen.add(o.id));
+    if (cloudflare) return;
     socket?.disconnect();
     socket = io({ auth: { owner: true } });
     socket.on("connect", load);
@@ -420,8 +439,8 @@
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
     const poll = setInterval(() => {
-      if (authenticated && online) load();
-    }, 20000);
+      if (authenticated && online) load(cloudflare);
+    }, cloudflare ? 5000 : 20000);
     return () => {
       socket?.disconnect();
       clearInterval(timer);
@@ -484,7 +503,7 @@
               : "काउंटर खोलें · Sign in"}
         </button>
       </form>
-      <a href="http://localhost:5173" class="back-button">
+      <a href={cloudflare ? location.origin : "http://localhost:5173"} class="back-button">
         <Icon name="back" size={16} /> Customer menu
       </a>
     </section>
