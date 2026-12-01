@@ -108,14 +108,14 @@
     toast = text;
     setTimeout(() => (toast = ""), 3000);
   };
-  async function load(notify = false) {
+  async function load(notify = false, refreshSettings = true) {
     try {
       const [data, list] = await Promise.all([
         api("/menu"),
         api("/owner/orders"),
       ]);
       menu = data.items;
-      settings = {...data.settings,digitalMenu:{...defaultDigitalMenu,...data.settings.digitalMenu}};
+      if (refreshSettings && tab !== "settings") settings = {...data.settings,digitalMenu:{...defaultDigitalMenu,...data.settings.digitalMenu}};
       orders = list;
       if (notify) {
         const fresh = (list as Order[]).filter(o => o.status === "pending" && !seen.has(o.id));
@@ -449,12 +449,12 @@
       .finally(() => (loading = false));
     const update = () => {
       online = navigator.onLine;
-      if (online && authenticated) load();
+      if (online && authenticated) load(false, tab !== "settings");
     };
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
     const poll = setInterval(() => {
-      if (authenticated && online) load(cloudflare);
+      if (authenticated && online) load(cloudflare, tab !== "settings");
     }, cloudflare ? 5000 : 20000);
     return () => {
       socket?.disconnect();
@@ -598,7 +598,7 @@
                   ? "दाम और उपलब्धता यहीं से बदलें।"
                   : tab === "history"
                     ? "पुराने ऑर्डर और पूरी हुई बिक्री देखें।"
-                    : "धाबे, घंटी और QR की सेटिंग्स।"}
+                    : "ढाबे, घंटी और QR की सेटिंग्स।"}
             </p>
           </div>
           {#if tab === "menu"}<button
@@ -828,7 +828,7 @@
             role="group"
             aria-label="Settings sections"
           >
-            {#each [{ id: "general", label: "धाबा", icon: "home" }, { id: "digital", label: "डिजिटल मेन्यू", icon: "bowl" }, { id: "sound", label: "आवाज़", icon: "bell" }, { id: "qr", label: "QR कोड", icon: "grid" }, { id: "account", label: "खाता", icon: "user" }] as section}<button
+            {#each [{ id: "general", label: "ढाबा", icon: "home" }, { id: "digital", label: "डिजिटल मेन्यू", icon: "bowl" }, { id: "sound", label: "आवाज़", icon: "bell" }, { id: "qr", label: "QR कोड", icon: "grid" }, { id: "account", label: "खाता", icon: "user" }] as section}<button
                 class:active={settingsSection === section.id}
                 aria-pressed={settingsSection === section.id}
                 onclick={() => (settingsSection = section.id)}
@@ -842,7 +842,7 @@
                 class="settings-card"
                 hidden={settingsSection !== "general"}
               >
-                <h2><Icon name="settings" size={21} /> धाबे की सेटिंग्स</h2>
+                <h2><Icon name="settings" size={21} /> ढाबे की सेटिंग्स</h2>
                 {#each [{ key: "ordering", name: "ऑर्डर लेना चालू है", en: "Accept new orders" }, { key: "dineIn", name: "यहीं खाना", en: "Allow dine in" }, { key: "tableRequired", name: "टेबल नंबर ज़रूरी है", en: "Require a table number" }] as option}<div
                     class="setting-toggle"
                   >
@@ -993,7 +993,7 @@
                 hidden={settingsSection !== "qr"}
               >
                 <div class="eyebrow">ONE QR. EVERY TABLE.</div>
-                <h2>आपके धाबे का QR कोड</h2>
+                <h2>आपके ढाबे का QR कोड</h2>
                 <p>मेन्यू देखने और ऑर्डर करने के लिए स्कैन करें।</p>
                 {#if qr}<img
                     src={qr}
