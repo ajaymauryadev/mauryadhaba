@@ -21,3 +21,9 @@
 @media(max-height:620px){.welcome-arch{inset:40px 9px 9px}.welcome-top{height:100px}.welcome-mark{font-size:32px}.welcome-eyebrow{font-size:23px}.digital-welcome h2{font-size:27px}.welcome-hindi{font-size:18px}.welcome-arch>strong{font-size:16px;margin:6px}.welcome-enter{min-height:44px;font-size:18px}.welcome-scene{min-height:30px}}
 @media print{.digital-header,.welcome-overlay,.menu-toolbar,.menu-intro,.category-links,.menu-order-cta,.favorite,.digital-main footer{display:none!important}.digital-main{display:block;width:100%;padding:0}.print-heading{display:block;text-align:center}.digital-shell{background:white;padding:0}.price-category{break-inside:avoid}.category-heading{print-color-adjust:exact}.digital-item{break-inside:avoid}@page{size:A4;margin:14mm}}
 .welcome-scene{display:flex;align-items:end;justify-content:center;color:transparent}.welcome-scene img{display:block;width:100%;max-height:100%;object-fit:contain;object-position:center bottom}
+.digital-welcome{width:min(100%,340px);height:auto;max-height:calc(100dvh - 24px);overflow-y:auto;border-width:3px;border-radius:24px}
+.welcome-top{height:70px}
+.welcome-arch{position:relative;inset:auto;margin:28px 6px 6px;padding:10px 12px 12px;border-width:2px;border-radius:52px 52px 18px 18px}
+.welcome-mark{font-size:32px}.welcome-eyebrow{font-size:23px}.digital-welcome h2{margin:5px 0;padding:6px 14px;font-size:clamp(23px,7vw,30px)}
+.welcome-hindi{margin:3px 0;font-size:17px;line-height:1.25}.welcome-scene{flex:none;width:100%;height:112px;min-height:0}.welcome-arch>strong{margin:7px 0;font-size:16px}.welcome-enter{min-height:46px;margin:0;font-size:17px}
+@media(max-width:350px){.digital-welcome{width:min(100%,310px)}.welcome-scene{height:80px}.welcome-hindi{font-size:15px}}

@@ -1,5 +1,7 @@
 node_modules/
 dist/
+.wrangler/
+tmp/
 .env
 .setup-key
 .owner-credentials

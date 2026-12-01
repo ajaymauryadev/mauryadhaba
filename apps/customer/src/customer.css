@@ -115,7 +115,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--wine);outline-offse
 /* Burgundy, gold and cream theme shared with the scanned menu. */
 .customer-shell .app-header{background:linear-gradient(100deg,#670803,#9a140d);border-bottom:3px solid #d9a441;color:#fff9e6;box-shadow:0 3px 12px #50160e33}
 .customer-shell .header-brand>svg,.customer-shell .header-brand small{color:#f1c36a}
-.customer-shell .price-list-link{color:#fff1d2}
+.customer-shell .dine-banner{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.customer-shell .dine-banner>div{min-width:0}
+.customer-shell .price-list-link{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex:none;min-height:42px;padding:6px 9px;border:1px solid #d2a765;border-radius:9px;color:#6d130b;background:#fffaf1;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
+@media(max-width:350px){.customer-shell .price-list-link{padding:5px 6px;font-size:12px}.customer-shell .dine-banner strong,.customer-shell .dine-banner p{font-size:12px}}
 .customer-shell .install-header-button{width:40px;min-width:40px;height:40px;justify-content:center;padding:0;border:1px solid #e7b75b;border-radius:50%;background:#fff2d5;color:#820d08}
 .customer-shell .language-toggle{background:#fff8e8;border-color:#e7b75b;color:#6d130b}
 .customer-shell .language-toggle .active{background:#8e100b;color:#fff}

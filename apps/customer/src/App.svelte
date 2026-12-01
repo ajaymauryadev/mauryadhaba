@@ -364,7 +364,6 @@
   <header class="app-header">
     <div class="header-brand"><BowlMark/><div><strong>Maurya Bhojnalaya</strong><small>घर जैसा स्वाद</small></div></div>
     <div class="header-actions">
-      <a href="/" class="price-list-link">{hindi ? "← मूल्य सूची देखें" : "← View Price List"}</a>
       {#if !installed}<button class="install-header-button" onclick={() => (installOffer = true)} aria-label={hindi ? "ऐप इंस्टॉल करें" : "Install app"} title={hindi ? "ऐप इंस्टॉल करें" : "Install app"}><Icon name="download" size={19}/></button>{/if}
       <button class="language-toggle" onclick={()=>hindi=!hindi} aria-label="Change language"><span class:active={hindi}>हिंदी</span><span class:active={!hindi}>EN</span></button>
     </div>
@@ -386,7 +385,7 @@
         </span><span>View status <Icon name="chevron" size={15} /></span>
       </button>{/if}
     {#if view === "menu" || view === "order"}
-      <div class="dine-banner"><div><strong>♧ {hindi ? "यहीं बैठकर खाने की सुविधा" : "Dine-in only"}</strong><p>♧ {hindi ? "पार्सल सुविधा जल्द आएगी" : "Parcel service coming soon"}</p></div></div>
+      <div class="dine-banner"><div><strong>♧ {hindi ? "यहीं बैठकर खाने की सुविधा" : "Dine-in only"}</strong><p>♧ {hindi ? "पार्सल सुविधा जल्द आएगी" : "Parcel service coming soon"}</p></div><a href="/" class="price-list-link"><Icon name="back" size={17}/><span>{hindi ? "मूल्य सूची" : "Price list"}</span></a></div>
       {#if view === "menu" && !menuOnly}<button class="start-order" onclick={()=>{view="order";window.scrollTo(0,0)}}><Icon name="bag" size={21}/><span><strong>{hindi ? "ऑर्डर शुरू करें" : "Start your order"}</strong><small>{hindi ? "साइज़ और मात्रा चुनें" : "Choose sizes and quantities"}</small></span><Icon name="chevron" size={20}/></button>{/if}
       {#if menuOnly}<p class="connection-note">{hindi ? "यह मेन्यू देखने के लिए है। कीमत और उपलब्धता की पुष्टि काउंटर पर करें।" : "Browse the menu. Please confirm prices and availability at the counter."}</p>{/if}
       <div class="menu-heading"><h1>{view === "menu" ? (hindi ? "आज का मेन्यू" : "Today's menu") : (hindi ? "अपना ऑर्डर चुनें" : "Choose your order")}</h1><p>{view === "order" ? (hindi ? "जिस खाने को ऑर्डर करना है, उस पर दबाएं।" : "Tap a dish to choose portions and quantity.") : (hindi ? "खाना और कीमतें देखें" : "Explore dishes and prices")}</p></div>
