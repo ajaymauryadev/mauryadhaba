@@ -25,7 +25,7 @@
   let authenticated = $state(false),
     loading = $state(true),
     setup = $state(false),
-    username = $state(cloudflare ? "ajaymauryadev" : ""),
+    username = $state(""),
     password = $state(""),
     setupKey = $state(""),
     error = $state(""),
@@ -536,9 +536,8 @@
             required
             minlength="3"
             autocomplete="username"
-            placeholder={cloudflare ? "ajaymauryadev" : "Your counter username"}
+            placeholder={cloudflare ? "Admin email" : "Your counter username"}
           />
-          {#if cloudflare && !setup}<small class="login-hint">Account username: ajaymauryadev</small>{/if}
         </label><label>
           Password<input
             type="password"
