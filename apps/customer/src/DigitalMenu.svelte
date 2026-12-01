@@ -31,7 +31,6 @@
   {#if data?.settings.ordering&&brand.orderingLink}<div class="menu-order-cta"><div><span>{hindi?"ढाबे में बैठकर ऑर्डर करना है?":"Ordering while dining here?"}</span><strong>{hindi?"अपना पसंदीदा खाना चुनें":"Choose your favourite food"}</strong></div><a class="ordering-link" href={"/order"+location.search}>{hindi?"ऑनलाइन ऑर्डर करें":"Order online"} <span aria-hidden="true">→</span></a></div>{/if}
   {#if cached}<div class="status-note" role="status">{hindi?"इंटरनेट उपलब्ध नहीं है। पिछली सहेजी हुई मूल्य सूची दिख रही है।":"Offline. Showing the saved menu."} <button onclick={refresh}>{hindi?"फिर कोशिश करें":"Retry"}</button></div>{/if}
   {#if sample}<div class="status-note" role="status">{hindi?"लाइव कीमतें उपलब्ध नहीं हैं। यह नमूना मेन्यू है; कीमत की पुष्टि काउंटर पर करें।":"Live prices are unavailable. This is a sample menu; confirm prices at the counter."} <button onclick={refresh}>{hindi?"फिर कोशिश करें":"Retry"}</button></div>{/if}
-  {#if loading&&!data}<p class="status-note">{hindi?"मेन्यू लोड हो रहा है…":"Loading menu…"}</p>{/if}
   {#if error&&!data}<div class="status-note" role="alert">{hindi?"मेन्यू अभी लोड नहीं हो पाया।":"The menu could not load."}<button onclick={refresh}>{hindi?"दोबारा कोशिश करें":"Retry"}</button></div>{/if}
   <div class="menu-body"><nav class="category-links" aria-label={hindi?"श्रेणियाँ":"Categories"}><button class:active={category==="All"} onclick={()=>category="All"}>{hindi?"सभी":"All"}</button>{#each visibleGroups as [name]}<button class:active={category===name} onclick={()=>category=name}>{categoryName(name,hindi)}</button>{/each}</nav>
   <div class="menu-sections">
@@ -42,3 +41,4 @@
  </main>
 </div>
 {#if welcome}<div class="welcome-overlay"><div class="digital-welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div class="welcome-top" aria-hidden="true"></div><div class="welcome-arch"><div class="welcome-mark" aria-hidden="true">♨</div><p class="welcome-eyebrow">Welcome to</p><h2 id="welcome-title">MAURYA<br/>BHOJNALAY</h2><p class="welcome-hindi">मौर्य भोजनालय में<br/>आपका हार्दिक स्वागत है</p><div class="welcome-scene" aria-hidden="true"><img src="/images/welcome-village.svg" alt=""/></div><strong>शुद्ध एवं स्वादिष्ट भोजन</strong><button class="welcome-enter" onclick={()=>dismiss()}>{hindi?"मेन्यू देखें":"View Menu"} →</button></div></div></div>{/if}
+{#if loading&&!data}<div class="digital-loading" role="status" aria-live="polite"><div class="digital-loading-spinner" aria-hidden="true"></div><strong>{hindi?"मेन्यू खुल रहा है…":"Loading menu…"}</strong></div>{/if}

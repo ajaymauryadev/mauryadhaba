@@ -110,6 +110,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--wine);outline-offse
 .item-sheet-footer{flex:none;padding:11px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:#fff}.item-sheet-footer>div{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:14px;font-weight:700}.item-sheet-footer>div strong{color:var(--wine);font-size:17px}.sheet-done{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:9px;background:var(--wine);color:#fff;font-size:16px;font-weight:750}
 @media(max-width:350px){.item-sheet-content{padding-inline:12px}.item-sheet-footer{padding-inline:12px}.sheet-stepper{gap:4px}.sheet-stepper button{width:44px;height:44px}.sheet-portions button{min-height:56px}.order-cart-summary{font-size:12px}}
 @media(max-height:460px) and (orientation:landscape){.item-sheet{max-height:100dvh}.item-sheet-heading img{width:48px;height:48px}.item-sheet-content{padding-top:2px}.sheet-section,.sheet-quantity{padding-block:9px}.item-sheet-footer{padding-top:7px}}
+.customer-loading{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;background:#f5f7f8;color:#165c3d;text-align:center}
+.customer-loading-spinner{width:40px;height:40px;border:4px solid #d7e8dd;border-top-color:#165c3d;border-radius:50%;animation:customer-spin .8s linear infinite}
+@keyframes customer-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.customer-loading-spinner{animation:none}}
 
  .price-list-link{color:#fff;text-decoration:none;font-size:13px;min-height:44px;display:inline-flex;align-items:center}
 /* Burgundy, gold and cream theme shared with the scanned menu. */

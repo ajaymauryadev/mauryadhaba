@@ -16,6 +16,7 @@
   const cloudflare = import.meta.env.VITE_DEPLOY_CLOUDFLARE === "1";
   let authenticated = $state(false),
     loading = $state(true),
+    ready = $state(false),
     setup = $state(false),
     username = $state(""),
     password = $state(""),
@@ -104,6 +105,7 @@
     const data = await r.json();
     if (r.status === 401) {
       authenticated = false;
+      ready = false;
       socket?.disconnect();
     }
     if (!r.ok) throw new Error(data.error || "Please try again.");
@@ -122,6 +124,7 @@
       menu = data.items;
       if (refreshSettings && tab !== "settings") settings = {...data.settings,digitalMenu:{...defaultDigitalMenu,...data.settings.digitalMenu}};
       orders = list;
+      ready = true;
       if (notify) {
         const fresh = (list as Order[]).filter(o => o.status === "pending" && !seen.has(o.id));
         for (const order of fresh) {
@@ -151,12 +154,15 @@
     try {
       await api("/owner/login", "POST", { username, password, setupKey });
       password = "";
+      ready = false;
+      loading = true;
       authenticated = true;
       await connect();
     } catch (e) {
       error = e instanceof Error ? e.message : String(e);
     } finally {
       busy = false;
+      loading = false;
     }
   }
   async function connect() {
@@ -433,6 +439,7 @@
         next: nextPassword,
       });
       authenticated = false;
+      ready = false;
       socket?.disconnect();
       currentPassword = "";
       nextPassword = "";
@@ -444,6 +451,7 @@
   async function logout() {
     await api("/owner/logout", "POST");
     authenticated = false;
+    ready = false;
     socket?.disconnect();
     stopRing();
   }
@@ -482,7 +490,12 @@
   });
 </script>
 
-{#if !authenticated}<main class="login-screen">
+{#if loading || (authenticated && !ready)}<main class="owner-loading" role="status" aria-live="polite">
+    <div class="owner-loading-spinner" aria-hidden="true"></div>
+    <strong>{hindi ? "काउंटर खुल रहा है…" : "Opening counter…"}</strong>
+    {#if error && !loading}<p>{hindi ? "डेटा नहीं आ पाया। इंटरनेट जाँचकर फिर कोशिश करें।" : "Could not load data. Check your connection and retry."}</p><button onclick={() => {error = ""; loading = true; void connect().finally(() => (loading = false));}}>{hindi ? "दोबारा कोशिश करें" : "Retry"}</button>{/if}
+  </main>
+{:else if !authenticated}<main class="login-screen">
     <div class="login-brand">
       <Logo />
       <p>COUNTER & KITCHEN · काउंटर पैनल</p>
@@ -490,7 +503,7 @@
     <section class="login-card">
       <div class="eyebrow">WELCOME TO YOUR COUNTER</div>
       <h1>
-        {loading ? "Connecting…" : setup ? "अपना काउंटर शुरू करें" : "फिर से स्वागत है"}
+        {setup ? "अपना काउंटर शुरू करें" : "फिर से स्वागत है"}
       </h1>
       <p>
         {setup

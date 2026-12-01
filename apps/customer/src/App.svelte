@@ -54,6 +54,7 @@
     notice = $state(""),
     online = $state(navigator.onLine),
     connected = $state(false),
+    menuLoading = $state(!menuOnly),
     currentOrder = $state<Order | null>(null);
   let requestKey =
     localStorage.getItem("dhaba-request-key") || crypto.randomUUID();
@@ -168,9 +169,16 @@
       connected = false;
       const cached = localStorage.getItem("dhaba-menu");
       if (cached) {
-        const data = JSON.parse(cached);
-        menu = data.items;
-        settings = data.settings;
+        try {
+          const data = JSON.parse(cached);
+          menu = data.items;
+          settings = data.settings;
+        } catch {}
+      }
+    } finally {
+      if (menuLoading) {
+        menuLoading = false;
+        tick().then(() => (welcome ? dismissButton : installOffer ? installButton : null)?.focus());
       }
     }
   }
@@ -379,7 +387,7 @@
 <div
   class="customer-shell"
   class:inner-screen={view !== "menu"}
-  inert={welcome || installOffer || !!sheetItem}
+  inert={menuLoading || welcome || installOffer || !!sheetItem}
 >
   <header class="app-header">
     <div class="header-brand"><BowlMark/><div><strong>Maurya Bhojnalaya</strong><small>घर जैसा स्वाद</small></div></div>
@@ -710,3 +718,7 @@
 {#if notice}<div class="toast" role="status">
     <Icon name="check" size={18} />{notice}
   </div>{/if}
+{#if menuLoading}<div class="customer-loading" role="status" aria-live="polite">
+  <div class="customer-loading-spinner" aria-hidden="true"></div>
+  <strong>{hindi ? "मेन्यू खुल रहा है…" : "Loading menu…"}</strong>
+</div>{/if}
