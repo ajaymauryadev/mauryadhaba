@@ -1,8 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { modal } from "../../../packages/design-system/modal";
-  import { io, type Socket } from "socket.io-client";
-  import QRCode from "qrcode";
+  import type { Socket } from "socket.io-client";
   import { defaultDigitalMenu } from "../../../packages/shared/menu";
   import Icon from "../../../packages/design-system/Icon.svelte";
   import Logo from "../../../packages/design-system/Logo.svelte";
@@ -66,6 +65,12 @@
     previewTimer: ReturnType<typeof setTimeout> | undefined,
     audio: HTMLAudioElement | undefined;
   const seen = new Set<string>();
+  const statusLabel = (status: Order["status"]) =>
+    hindi
+      ? ({ pending: "नया", preparing: "बन रहा है", completed: "पूरा हुआ", rejected: "रद्द हुआ" })[status]
+      : ({ pending: "Pending", preparing: "Preparing", completed: "Completed", rejected: "Rejected" })[status];
+  const variantLabel = (variant: string) =>
+    hindi ? ({ Quarter: "चौथाई", Half: "हाफ", Full: "फुल" } as Record<string, string>)[variant] || variant : variant;
   const counts = $derived({
     pending: orders.filter((o) => o.status === "pending").length,
     preparing: orders.filter((o) => o.status === "preparing").length,
@@ -130,6 +135,8 @@
               countdown--;
               if (countdown <= 0) { stopRing(); clearInterval(timer); }
             }, 1000);
+          } else if (soundEnabled) {
+            beep();
           }
         }
       }
@@ -156,6 +163,7 @@
     await load();
     orders.forEach(o => seen.add(o.id));
     if (cloudflare) return;
+    const { io } = await import("socket.io-client");
     socket?.disconnect();
     socket = io({ auth: { owner: true } });
     socket.on("connect", load);
@@ -177,6 +185,8 @@
             clearInterval(timer);
           }
         }, 1000);
+      } else if (soundEnabled) {
+        beep();
       }
     });
   }
@@ -357,6 +367,7 @@
   }
   async function generateQr() {
     try {
+      const QRCode = (await import("qrcode")).default;
       qr = await QRCode.toDataURL(new URL("/",settings.publicUrl).href, {
         width: 960,
         margin: 4,
@@ -372,6 +383,7 @@
     const a=document.createElement("a");a.href=qr;a.download="Maurya-Bhojnalaya-Menu-QR.png";a.click();
   }
   async function downloadQrSvg(){
+    const QRCode = (await import("qrcode")).default;
     const svg=await QRCode.toString(new URL("/",settings.publicUrl).href,{type:"svg",margin:4,color:{dark:"#000000",light:"#ffffff"},errorCorrectionLevel:"M"});
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));a.download="Maurya-Bhojnalaya-Menu-QR.svg";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   }
@@ -812,7 +824,7 @@
                     {new Date(order.createdAt).toLocaleString("en-IN")}
                   </small>
                 </span><span class={"status-badge " + order.status}>
-                  {order.status}
+                  {statusLabel(order.status)}
                 </span><b>{money(order.total)}</b><Icon
                   name="chevron"
                   size={17}
@@ -1231,21 +1243,21 @@
       >
         <Icon name="close" />
       </button>
-      <h2>Order {detail.token}</h2>
-      <p>{detail.name} · {detail.dining} · {detail.table}</p>
-      <p>{detail.mobile}</p>
+      <h2>{hindi ? "ऑर्डर" : "Order"} {detail.token}</h2>
+      <p>{detail.name} · {detail.dining === "dine-in" ? (hindi ? "यहीं खाना" : "Dine In") : (hindi ? "पार्सल" : "Parcel")}{detail.table ? " · " + detail.table : ""}</p>
+      {#if detail.mobile}<p>{detail.mobile}</p>{/if}
       <div class="queue-items">
         {#each detail.lines as line}<div>
-            <span>{line.name} ({line.variant}) × {line.quantity}</span><strong>
+            <span>{hindi ? line.hindi : line.name} ({variantLabel(line.variant)}) × {line.quantity}</span><strong>
               {money(line.price * line.quantity)}
             </strong>
           </div>{/each}
       </div>
-      <p>{detail.note}</p>
+      {#if detail.note}<p>{detail.note}</p>{/if}
       <div class="total-row">
-        <span>Total</span><strong>{money(detail.total)}</strong>
+        <span>{hindi ? "कुल राशि" : "Total"}</span><strong>{money(detail.total)}</strong>
       </div>
-      <span class={"status-badge " + detail.status}>{detail.status}</span>
+      <span class={"status-badge " + detail.status}>{statusLabel(detail.status)}</span>
     </div>
   </div>{/if}
 {#if alert}<div class="incoming-backdrop">

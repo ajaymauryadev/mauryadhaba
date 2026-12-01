@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
-  import { io, type Socket } from "socket.io-client";
+  import type { Socket } from "socket.io-client";
   import Icon from "../../../packages/design-system/Icon.svelte";
   import Logo from "../../../packages/design-system/Logo.svelte";
   import BowlMark from "../../../packages/design-system/BowlMark.svelte";
@@ -63,6 +63,8 @@
   let sheetHistoryEntry = false;
   let socket: Socket;
   let tracker: Socket;
+  const variantLabel = (variant: string) =>
+    hindi ? ({ Quarter: "चौथाई", Half: "हाफ", Full: "फुल" } as Record<string, string>)[variant] || variant : variant;
   const total = $derived(cart.reduce((s, l) => s + l.price * l.quantity, 0));
   const count = $derived(cart.reduce((s, l) => s + l.quantity, 0));
   const filtered = $derived(
@@ -262,21 +264,26 @@
       if (r.ok) currentOrder = await r.json();
     } catch {}
   }
-  function track(token: string) {
+  async function track(token: string) {
     if (cloudflare) { void refreshOrder(token); return; }
+    const { io } = await import("socket.io-client");
     tracker?.disconnect();
     tracker = io({ auth: { tracking: token } });
     tracker.on("connect", () => refreshOrder(token));
     tracker.on("order:status", (o: Order) => (currentOrder = o));
   }
   onMount(() => {
+    let disposed = false;
     if (menuOnly) {
       connected = true;
     } else {
       fetchMenu();
       if (!cloudflare) {
-        socket = io();
-        socket.on("menu:changed", fetchMenu);
+        import("socket.io-client").then(({ io }) => {
+          if (disposed) return;
+          socket = io();
+          socket.on("menu:changed", fetchMenu);
+        });
       }
       const token = localStorage.getItem("dhaba-order");
       if (token) {
@@ -311,6 +318,7 @@
         refreshOrder(currentOrder.tracking);
     }, 15000);
     return () => {
+      disposed = true;
       socket?.disconnect();
       tracker?.disconnect();
       clearInterval(poll);
@@ -386,7 +394,8 @@
       </button>{/if}
     {#if view === "menu" || view === "order"}
       <div class="dine-banner"><div><strong>♧ {hindi ? "यहीं बैठकर खाने की सुविधा" : "Dine-in only"}</strong><p>♧ {hindi ? "पार्सल सुविधा जल्द आएगी" : "Parcel service coming soon"}</p></div><a href="/" class="price-list-link"><Icon name="back" size={17}/><span>{hindi ? "मूल्य सूची" : "Price list"}</span></a></div>
-      {#if view === "menu" && !menuOnly}<button class="start-order" onclick={()=>{view="order";window.scrollTo(0,0)}}><Icon name="bag" size={21}/><span><strong>{hindi ? "ऑर्डर शुरू करें" : "Start your order"}</strong><small>{hindi ? "साइज़ और मात्रा चुनें" : "Choose sizes and quantities"}</small></span><Icon name="chevron" size={20}/></button>{/if}
+      {#if view === "menu" && !menuOnly && settings.ordering}<button class="start-order" onclick={()=>{view="order";window.scrollTo(0,0)}}><Icon name="bag" size={21}/><span><strong>{hindi ? "ऑर्डर शुरू करें" : "Start your order"}</strong><small>{hindi ? "साइज़ और मात्रा चुनें" : "Choose sizes and quantities"}</small></span><Icon name="chevron" size={20}/></button>{/if}
+      {#if !menuOnly && !settings.ordering}<p class="connection-note" role="status">{hindi ? "अभी ऑनलाइन ऑर्डर बंद हैं। मेन्यू देखें और ऑर्डर के लिए काउंटर पर पूछें।" : "Online ordering is closed. Browse the menu and ask at the counter to order."}</p>{/if}
       {#if menuOnly}<p class="connection-note">{hindi ? "यह मेन्यू देखने के लिए है। कीमत और उपलब्धता की पुष्टि काउंटर पर करें।" : "Browse the menu. Please confirm prices and availability at the counter."}</p>{/if}
       <div class="menu-heading"><h1>{view === "menu" ? (hindi ? "आज का मेन्यू" : "Today's menu") : (hindi ? "अपना ऑर्डर चुनें" : "Choose your order")}</h1><p>{view === "order" ? (hindi ? "जिस खाने को ऑर्डर करना है, उस पर दबाएं।" : "Tap a dish to choose portions and quantity.") : (hindi ? "खाना और कीमतें देखें" : "Explore dishes and prices")}</p></div>
       <label class="menu-search"><Icon name="search" size={18}/><input bind:value={search} placeholder={hindi ? "मेन्यू में खोजें" : "Search menu"} aria-label={hindi ? "मेन्यू में खोजें" : "Search menu"}/></label>
@@ -551,7 +560,7 @@
             size={40}
           />
         </div>
-        <div class="eyebrow">THANK YOU FOR ORDERING WITH US</div>
+        <div class="eyebrow">{hindi ? "ऑर्डर करने के लिए धन्यवाद" : "THANK YOU FOR ORDERING WITH US"}</div>
         <h1>
           {currentOrder.status === "pending"
             ? (hindi ? "ऑर्डर भेज दिया गया!" : "Order received!")
@@ -563,23 +572,20 @@
         </h1>
         <p>
           {currentOrder.status === "pending"
-            ? "Your order has been sent to the counter."
-            : "The counter has updated your order."}<br
-          />{currentOrder.status === "pending"
-            ? "काउंटर से पुष्टि का इंतज़ार है।"
+            ? (hindi ? "ऑर्डर काउंटर पर पहुँच गया है। पुष्टि का इंतज़ार करें।" : "Your order has been sent to the counter.")
             : currentOrder.status === "preparing"
-              ? "आपका खाना बन रहा है।"
+              ? (hindi ? "आपका खाना बन रहा है।" : "Your meal is being prepared.")
               : currentOrder.status === "completed"
-                ? "आपका खाना तैयार है।"
-                : "कृपया काउंटर पर बात करें।"}
+                ? (hindi ? "आपका खाना तैयार है।" : "Your meal is ready.")
+                : (hindi ? "कृपया काउंटर पर बात करें।" : "Please speak to the counter.")}
         </p>
         <div class="token-box">
           <span>{hindi ? "आपका ऑर्डर टोकन" : "YOUR ORDER TOKEN"}</span><strong>
             {currentOrder.token}
           </strong><small>
             {currentOrder.dining === "dine-in"
-              ? "Dine In"
-              : "Parcel"}{currentOrder.table ? " · " + currentOrder.table : ""}
+              ? (hindi ? "यहीं खाना" : "Dine In")
+              : (hindi ? "पार्सल" : "Parcel")}{currentOrder.table ? " · " + currentOrder.table : ""}
           </small>
         </div>
         {#if currentOrder.status !== "rejected"}<div
@@ -600,10 +606,10 @@
             <Icon name="close" size={17} /> Order cancelled · ऑर्डर रद्द हुआ
           </p>{/if}
         <div class="confirmed-summary">
-          <h3>Order summary <span>{currentOrder.name}</span></h3>
+          <h3>{hindi ? "ऑर्डर विवरण" : "Order summary"} <span>{currentOrder.name}</span></h3>
           {#each currentOrder.lines as line}<div>
               <span>
-                {line.name} <small>({line.variant}) × {line.quantity}</small>
+                {hindi ? line.hindi : line.name} <small>({variantLabel(line.variant)}) × {line.quantity}</small>
               </span><strong>{money(line.price * line.quantity)}</strong>
             </div>{/each}
           <div class="total-row">
@@ -612,7 +618,7 @@
             </strong>
           </div>
         </div>
-        <p class="payment-note">Pay at the counter · काउंटर पर भुगतान करें</p>
+        <p class="payment-note">{hindi ? "काउंटर पर भुगतान करें" : "Pay at the counter"}</p>
         <button class="wine-button full" onclick={() => (view = "menu")}>
           <Icon name="home" size={19} /> {hindi ? "मेन्यू पर वापस जाएँ" : "Back to menu"}
         </button>
