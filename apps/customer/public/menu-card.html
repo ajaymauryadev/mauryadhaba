@@ -18,7 +18,10 @@
     .qr{display:block;width:90mm;height:90mm;max-width:100%;object-fit:contain;margin:0 auto;background:white}
     .url-label{margin:18px 0 4px;font-size:17px}
     .url{display:block;color:#043d2e;font-family:Arial,sans-serif;font-size:clamp(20px,5.5vw,29px);font-weight:800;overflow-wrap:anywhere;text-decoration:underline}
-    .steps{font-size:16px;line-height:1.6;margin:16px 0}
+    .steps{font-size:16px;line-height:1.6;margin:16px auto;max-width:100mm;text-align:left}
+    .steps li{margin:5px 0}
+    .steps strong{color:#064e3b}
+    .english{font-family:Arial,sans-serif;font-size:15px;line-height:1.5;margin:8px auto 0;max-width:108mm}
     .help{font-size:14px;line-height:1.6;margin:14px 0 0}
     @media print{
       @page{margin:10mm}
@@ -34,13 +37,16 @@
     <a href="/">मेन्यू खोलें</a>
     <a href="https://wa.me/?text=https%3A%2F%2Fmauryadhaba.pages.dev%2F" target="_blank" rel="noopener">WhatsApp पर लिंक भेजें</a>
     <button type="button" onclick="window.print()">कार्ड प्रिंट करें</button>
+    <a href="/menu-poster.pdf" download="Maurya-Bhojnalaya-Google-Lens-QR.pdf">A4 PDF डाउनलोड करें</a>
+    <a href="/menu-poster.png" download="Maurya-Bhojnalaya-Google-Lens-QR.png">प्रिंट PNG डाउनलोड करें</a>
   </div>
   <main class="card">
     <p class="brand"><strong>Maurya Bhojnalaya</strong></p>
     <p class="tagline">घर जैसा स्वाद</p>
-    <h1>खाने की मूल्य सूची</h1>
+    <h1>मेन्यू देखने के लिए स्कैन करें</h1>
     <img class="qr" src="/menu-qr.png" width="1200" height="1200" alt="मेन्यू खोलने के लिए QR कोड">
-    <p class="steps">1. कैमरा खोलें &nbsp; 2. QR स्कैन करें &nbsp; 3. दिखे हुए लिंक पर दबाएँ</p>
+    <ol class="steps"><li>अपने फ़ोन में <strong>Google ऐप</strong> खोलें।</li><li>Search bar में <strong>Lens कैमरा आइकन</strong> दबाएँ।</li><li>इस <strong>QR कोड को स्कैन</strong> करें।</li><li>दिखे हुए <strong>mauryadhaba.pages.dev</strong> लिंक पर दबाएँ।</li></ol>
+    <p class="english">Open the Google app → tap the Lens icon → scan this QR → tap the <strong>mauryadhaba.pages.dev</strong> link.</p>
     <p class="url-label"><strong>QR स्कैन नहीं हो रहा?</strong><br>फ़ोन में Chrome खोलें और यह पता लिखें:</p>
     <a class="url" href="https://mauryadhaba.pages.dev/">mauryadhaba.pages.dev</a>
     <p class="help">इंटरनेट ज़रूरी है। सहायता के लिए काउंटर पर पूछें।</p>
