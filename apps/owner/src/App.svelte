@@ -1049,6 +1049,7 @@
                 <div class="push-setting"><strong>फ़ोन लॉक होने पर ऑर्डर notification</strong><p class="settings-intro">इसे इस फ़ोन पर एक बार चालू करें। फ़ोन की notification अनुमति ज़रूरी है। आवाज़ और vibration फ़ोन की सेटिंग पर निर्भर हैं।</p>
                   <button type="button" class="wine-button" disabled={pushBusy || !pushSupported} onclick={pushEnabled ? disablePush : enablePush}>{pushBusy ? "कृपया रुकें…" : pushEnabled ? "इस फ़ोन पर बंद करें" : "इस फ़ोन पर चालू करें"}</button>
                   {#if pushMessage}<p class="settings-intro" role="status">{pushMessage}</p>{/if}
+                  <div class="push-tone-help"><strong>Samsung पर अलग ऑर्डर घंटी</strong><p>नीचे दी गई घंटी डाउनलोड करें। फिर फ़ोन में Settings → Notifications → Advanced settings → Manage notification categories for each app चालू करें। App notifications → Maurya Dhaba Counter (या Chrome) → Notification categories → Sound में यह घंटी चुनें। अगर file न दिखे, उसे My Files से Notifications folder में रखें।</p><a href="/admin/order-bell.wav" download="Maurya-Order-Bell.wav">ऑर्डर की घंटी डाउनलोड करें</a><small>यह वही Classic Bell धुन है। फ़ोन लॉक होने पर इसे बजाने के लिए Samsung की sound setting में चुनना ज़रूरी है।</small></div>
                 </div>
               </section>
               <button

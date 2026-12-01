@@ -15,6 +15,8 @@ The printable customer QR is in `docs/customer-menu-qr.png`. Keep it pointed at 
 
 Push delivery uses the `push_subscriptions` D1 table and the Pages production secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` (a `mailto:` address). Apply D1 migrations before deploying. Keep the private key secret and stable: replacing it requires each phone to subscribe again.
 
+For a distinct locked-phone alert on Samsung, download `Maurya-Order-Bell.wav` from the admin Sound & notifications settings. Samsung Settings → Notifications → Advanced settings → Manage notification categories for each app enables per-app categories; under App notifications choose Maurya Dhaba Counter (or Chrome), open its notification category, and select the downloaded tone under Sound. If the tone is absent from the picker, move it to the phone's Notifications folder. Web Push cannot set a custom background sound itself, so this phone setting is required. The app's 30-second foreground ring remains separate.
+
 ## Run locally
 
 ```powershell
