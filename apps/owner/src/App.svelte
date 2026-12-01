@@ -14,6 +14,14 @@
     type Settings,
   } from "../../../packages/shared/menu";
   const cloudflare = import.meta.env.VITE_DEPLOY_CLOUDFLARE === "1";
+  type InstallPromptEvent = Event & {
+    prompt: () => Promise<void>;
+    userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+  };
+  let installPrompt = $state<InstallPromptEvent | null>(null),
+    installHelp = $state(false),
+    installed = $state(window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
   let authenticated = $state(false),
     loading = $state(true),
     setup = $state(false),
@@ -447,7 +455,32 @@
     socket?.disconnect();
     stopRing();
   }
+  async function installCounter() {
+    if (!installPrompt) {
+      installHelp = true;
+      return;
+    }
+    const prompt = installPrompt;
+    installPrompt = null;
+    try {
+      await prompt.prompt();
+      if ((await prompt.userChoice).outcome === "accepted") installed = true;
+    } catch {
+      installHelp = true;
+    }
+  }
   onMount(() => {
+    const onInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      installPrompt = event as InstallPromptEvent;
+    };
+    const onInstalled = () => {
+      installed = true;
+      installPrompt = null;
+      installHelp = false;
+    };
+    window.addEventListener("beforeinstallprompt", onInstallPrompt);
+    window.addEventListener("appinstalled", onInstalled);
     api("/owner/session")
       .then(async (s) => {
         setup = s.setup;
@@ -475,6 +508,8 @@
       stopRing();
       window.removeEventListener("online", update);
       window.removeEventListener("offline", update);
+      window.removeEventListener("beforeinstallprompt", onInstallPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
     };
   });
 </script>
@@ -531,6 +566,7 @@
               : "काउंटर खोलें · Sign in"}
         </button>
       </form>
+      {#if !installed}<button class="owner-install-button login-install" onclick={installCounter}><Icon name="download" size={18}/>{hindi ? "काउंटर ऐप इंस्टॉल करें" : "Install counter app"}</button>{/if}
       <a href={cloudflare ? location.origin : "http://localhost:5173"} class="back-button">
         <Icon name="back" size={16} /> Customer menu
       </a>
@@ -577,6 +613,7 @@
           <Logo compact /><span>काउंटर</span>
         </div>
         <div>
+          {#if !installed}<button class="owner-install-button" onclick={installCounter} aria-label={hindi ? "काउंटर ऐप इंस्टॉल करें" : "Install counter app"}><Icon name="download" size={18}/><span>{hindi ? "ऐप इंस्टॉल" : "Install app"}</span></button>{/if}
           <button class="owner-language" onclick={()=>hindi=!hindi} aria-label="Change language"><span class:active={hindi}>हिंदी</span><span class:active={!hindi}>EN</span></button>
           <span class="open-badge" class:closed={!settings.ordering}>
             {settings.ordering ? (hindi ? "ऑर्डर चालू" : "Open") : (hindi ? "ऑर्डर बंद" : "Closed")}
@@ -1347,5 +1384,14 @@
   </div>{/if}
 {#if toast}<div class="toast" role="status">
     <Icon name="check" size={18} />{toast}
+  </div>{/if}
+{#if installHelp}<div class="owner-install-backdrop">
+    <div class="owner-install-help" role="dialog" aria-modal="true" aria-labelledby="owner-install-title" tabindex="-1" use:modal={() => (installHelp = false)}>
+      <button class="sheet-close icon-button" aria-label={hindi ? "बंद करें" : "Close"} onclick={() => (installHelp = false)}><Icon name="close" size={18}/></button>
+      <img src="/admin/icon-192.png" alt="" width="60" height="60" />
+      <h2 id="owner-install-title">{hindi ? "काउंटर ऐप इंस्टॉल करें" : "Install counter app"}</h2>
+      <p>{ios ? (hindi ? "Safari में Share दबाएँ, फिर ‘Add to Home Screen’ चुनें।" : "In Safari, tap Share, then Add to Home Screen.") : (hindi ? "ब्राउज़र मेन्यू में ‘Install app’ या ‘Add to Home screen’ चुनें।" : "In your browser menu, choose Install app or Add to Home screen.")}</p>
+      <button class="wine-button full" onclick={() => (installHelp = false)}>{hindi ? "ठीक है" : "Got it"}</button>
+    </div>
   </div>{/if}
 

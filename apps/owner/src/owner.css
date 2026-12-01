@@ -1897,4 +1897,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--wine);outline-offse
 .owner-menu-search input{flex:1;min-width:0;height:46px;border:0;outline:0;background:transparent;color:var(--ink);font-size:15px}
 .owner-menu-search input::placeholder{color:#667085}
 .management-empty{padding:18px;color:#475467;font-size:14px}
+.owner-install-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px 10px;border:1px solid #b7d8c5;border-radius:9px;background:#eaf5ee;color:var(--wine);font:700 12px var(--sans);white-space:nowrap;cursor:pointer}
+.owner-install-button:hover{background:#dcefe3}.owner-install-button.login-install{width:100%;margin:14px 0 4px;font-size:14px;min-height:44px}
+.owner-install-backdrop{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:20px;background:#12221bcc}
+.owner-install-help{position:relative;width:min(100%,350px);padding:24px;background:#fff;border-radius:17px;text-align:center;color:var(--ink);box-shadow:0 16px 55px #0003}
+.owner-install-help img{border-radius:14px}.owner-install-help h2{margin:12px 0 7px;font-size:22px;color:var(--wine)}.owner-install-help p{margin:0 0 19px;line-height:1.5;font-size:14px}
+@media(max-width:760px){.counter-topbar .owner-install-button{min-width:38px;padding:7px}.counter-topbar .owner-install-button span{display:none}}
 
