@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { seedMenu, type MenuItem, type Order, type Settings } from "../../../packages/shared/menu";
+import { seedMenu, publicPriceList, type MenuItem, type Order, type Settings } from "../../../packages/shared/menu";
 import { orderSchema, priceOrder, totalOf } from "./domain";
 
 type Env = { DB: any; SETUP_KEY: string };
@@ -103,6 +103,12 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       ]);
       return json({ items, settings: { ...settings, parcel: false }, mode: "database" });
     }
+    if (method === "GET" && path === "/api/price-list") {
+      const [items, settings] = await Promise.all([
+        state<MenuItem[]>(db, "menu", seedMenu), state<Settings>(db, "settings", settingsFor(url.origin)),
+      ]);
+      return json(publicPriceList(items, settings));
+    }
     if (method === "POST" && path === "/api/orders") {
       if (!(await allowed(db, request, "order", 60000, 10))) return error("Too many orders. Please wait a minute.", 429);
       const input = orderSchema.parse(await body(request));
@@ -198,7 +204,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       return json({ ok: true });
     }
     if (method === "PATCH" && path === "/api/owner/settings") {
-      const settings = z.object({ ordering: z.boolean(), dineIn: z.boolean(), parcel: z.boolean(), tableRequired: z.boolean(), publicUrl: z.url(), retentionDays: z.number().int().min(1).max(365) }).parse(await body(request));
+      const settings = z.object({ ordering: z.boolean(), dineIn: z.boolean(), parcel: z.boolean(), tableRequired: z.boolean(), publicUrl: z.url(), retentionDays: z.number().int().min(1).max(365), digitalMenu:z.object({orderingLink:z.boolean(),showPhotos:z.boolean(),showUnavailable:z.boolean(),welcome:z.boolean(),welcomeMessage:z.string().max(180),displayName:z.string().trim().min(1).max(70),tagline:z.string().trim().max(70)}).optional() }).parse(await body(request));
       await setState(db, "settings", { ...settings, parcel: false });
       return json(settings);
     }

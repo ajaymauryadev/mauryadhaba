@@ -13,21 +13,21 @@
     U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+20A8, U+A830-A839, U+A8E0-A8FF;
 }
 :root {
-  --brand: #165c3d;
-  --brand-dark: #124730;
-  --brand-light: #eaf5ee;
-  --app-bg: #f5f7f8;
+  --brand: #8e100b;
+  --brand-dark: #670803;
+  --brand-light: #fff0d6;
+  --app-bg: #fff8ec;
   --surface: #ffffff;
   --line: #e3e8ec;
   --text: #17212b;
   --subtext: #667085;
-  --wine: #165c3d;
-  --burgundy: #165c3d;
-  --plum: #124730;
+  --wine: #8e100b;
+  --burgundy: #8e100b;
+  --plum: #670803;
   --cream: #ffffff;
-  --ivory: #f5f7f8;
+  --ivory: #fff8ec;
   --gold: #d9a441;
-  --copper: #165c3d;
+  --copper: #8e100b;
   --ink: #17212b;
   --muted: #667085;
   --border: #e3e8ec;

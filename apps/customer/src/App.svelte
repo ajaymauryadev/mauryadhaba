@@ -28,7 +28,7 @@
   let menu = $state<MenuItem[]>(seedMenu),
     category = $state("All"),
     hindi = $state(localStorage.getItem("dhaba-language") !== "en"),
-    welcome = $state(!sessionStorage.getItem("dhaba-welcomed"));
+    welcome = $state(false);
   let cart = $state<CartLine[]>(
       menuOnly ? [] : JSON.parse(localStorage.getItem("dhaba-cart") || "[]"),
     ),
@@ -77,7 +77,7 @@
     localStorage.setItem("dhaba-cart", JSON.stringify(cart));
   });
   $effect(() => { localStorage.setItem("dhaba-language", hindi ? "hi" : "en"); document.documentElement.lang = hindi ? "hi" : "en"; });
-  const portionName = (name: string) => hindi ? (({Quarter:"चौथाई",Half:"हाफ",Full:"फुल","Per piece":"प्रति पीस"} as Record<string,string>)[name] || name) : name;
+  const portionName = (name: string) => hindi ? (({Quarter:"क्वार्टर",Half:"हाफ",Full:"फुल","Per piece":"प्रति पीस"} as Record<string,string>)[name] || name) : name;
   const chosen = (item: MenuItem) => selected[item.id];
   const itemQuantity = (item: MenuItem) => cart.find(l=>l.itemId === item.id && l.variant === chosen(item))?.quantity || 0;
   function changeItem(item: MenuItem, by: number) {
@@ -362,9 +362,10 @@
   inert={welcome || installOffer || !!sheetItem}
 >
   <header class="app-header">
-    <div class="header-brand"><BowlMark/><div><strong>Maurya Dhaba</strong><small>घर जैसा स्वाद</small></div></div>
+    <div class="header-brand"><BowlMark/><div><strong>Maurya Bhojnalaya</strong><small>घर जैसा स्वाद</small></div></div>
     <div class="header-actions">
-      {#if !installed}<button class="install-header-button" onclick={() => (installOffer = true)} aria-label={hindi ? "ऐप इंस्टॉल करें" : "Install app"}><Icon name="download" size={18}/><span>{hindi ? "इंस्टॉल" : "Install"}</span></button>{/if}
+      <a href="/" class="price-list-link">{hindi ? "← मूल्य सूची देखें" : "← View Price List"}</a>
+      {#if !installed}<button class="install-header-button" onclick={() => (installOffer = true)} aria-label={hindi ? "ऐप इंस्टॉल करें" : "Install app"} title={hindi ? "ऐप इंस्टॉल करें" : "Install app"}><Icon name="download" size={19}/></button>{/if}
       <button class="language-toggle" onclick={()=>hindi=!hindi} aria-label="Change language"><span class:active={hindi}>हिंदी</span><span class:active={!hindi}>EN</span></button>
     </div>
   </header>
@@ -680,7 +681,7 @@
   <div class="install-card" role="dialog" aria-modal="true" aria-labelledby="install-title">
     <button class="install-close" aria-label={hindi ? "बंद करें" : "Close"} onclick={dismissInstall}><Icon name="close" size={18}/></button>
     <img src="/icon-192.png" alt="" width="64" height="64" />
-    <h2 id="install-title">{hindi ? "Maurya Dhaba ऐप इंस्टॉल करें" : "Install Maurya Dhaba"}</h2>
+    <h2 id="install-title">{hindi ? "Maurya Bhojnalaya ऐप इंस्टॉल करें" : "Install Maurya Bhojnalaya"}</h2>
     <p>{hindi ? "मेन्यू और ऑर्डर अपने फोन की होम स्क्रीन से खोलें।" : "Open the menu and place orders from your home screen."}</p>
     {#if ios && !installPrompt}<p class="install-instructions">{hindi ? "Safari में Share दबाएँ, फिर ‘Add to Home Screen’ चुनें।" : "In Safari, tap Share, then Add to Home Screen."}</p>
     {:else if !installPrompt}<p class="install-instructions">{hindi ? "ब्राउज़र मेन्यू में ‘Install app’ या ‘Add to Home screen’ चुनें।" : "Use your browser menu and choose Install app or Add to Home screen."}</p>{/if}

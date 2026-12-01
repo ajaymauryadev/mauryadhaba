@@ -15,6 +15,7 @@ import { Server } from "socket.io";
 import { z } from "zod";
 import {
   seedMenu,
+  publicPriceList,
   type MenuItem,
   type Order,
   type Settings,
@@ -223,12 +224,16 @@ const fail = (res: express.Response, e: unknown) =>
           : "Request could not be completed.",
   });
 app.get("/api/menu", (_req, res) =>
-  res.json({
+  res.set("Cache-Control", "no-store").json({
     items: state.menu,
     settings: { ...state.settings, parcel: false },
     mode: process.env.MONGODB_URI ? "database" : "local-demo",
   }),
 );
+app.get("/api/price-list", (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json(publicPriceList(state.menu, state.settings));
+});
 app.get("/api/health", (_req, res) =>
   res.json({
     ok: true,
@@ -460,6 +465,7 @@ app.patch("/api/owner/settings", auth, async (req, res) => {
         tableRequired: z.boolean(),
         publicUrl: z.url(),
         retentionDays: z.number().int().min(1).max(365),
+        digitalMenu: z.object({orderingLink:z.boolean(),showPhotos:z.boolean(),showUnavailable:z.boolean(),welcome:z.boolean(),welcomeMessage:z.string().max(180),displayName:z.string().trim().min(1).max(70),tagline:z.string().trim().max(70)}).optional(),
       })
       .parse(req.body);
     await atomic(async () => {

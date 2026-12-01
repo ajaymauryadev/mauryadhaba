@@ -3,6 +3,7 @@
   import { modal } from "../../../packages/design-system/modal";
   import { io, type Socket } from "socket.io-client";
   import QRCode from "qrcode";
+  import { defaultDigitalMenu } from "../../../packages/shared/menu";
   import Icon from "../../../packages/design-system/Icon.svelte";
   import Logo from "../../../packages/design-system/Logo.svelte";
   import {
@@ -35,6 +36,7 @@
       tableRequired: false,
       publicUrl: cloudflare ? location.origin : "http://localhost:5173",
       retentionDays: 30,
+      digitalMenu: {...defaultDigitalMenu},
     }),
     menuFilter = $state("All"),
     menuSearch = $state(""),
@@ -113,7 +115,7 @@
         api("/owner/orders"),
       ]);
       menu = data.items;
-      settings = data.settings;
+      settings = {...data.settings,digitalMenu:{...defaultDigitalMenu,...data.settings.digitalMenu}};
       orders = list;
       if (notify) {
         const fresh = (list as Order[]).filter(o => o.status === "pending" && !seen.has(o.id));
@@ -355,15 +357,28 @@
   }
   async function generateQr() {
     try {
-      qr = await QRCode.toDataURL(settings.publicUrl, {
-        width: 480,
+      qr = await QRCode.toDataURL(new URL("/",settings.publicUrl).href, {
+        width: 960,
         margin: 4,
-        color: { dark: "#54152e", light: "#ffffff" },
+        color: { dark: "#000000", light: "#ffffff" },
         errorCorrectionLevel: "M",
       });
     } catch {
       qr = "";
     }
+  }
+  function downloadQr(){
+    if(!qr)return;
+    const a=document.createElement("a");a.href=qr;a.download="Maurya-Bhojnalaya-Menu-QR.png";a.click();
+  }
+  async function downloadQrSvg(){
+    const svg=await QRCode.toString(new URL("/",settings.publicUrl).href,{type:"svg",margin:4,color:{dark:"#000000",light:"#ffffff"},errorCorrectionLevel:"M"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));a.download="Maurya-Bhojnalaya-Menu-QR.svg";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+  function printStandee(){
+    const page=window.open("","_blank");if(!page||!qr)return;
+    page.document.write(`<!doctype html><html lang="hi"><meta charset="utf-8"><title>Maurya Bhojnalaya QR</title><style>@page{margin:12mm}body{font-family:Arial,sans-serif;text-align:center;color:#064e3b}h1{font-size:27px;margin:15px 0 0}h2{font-size:20px}img{width:9cm;height:9cm;max-width:100%;object-fit:contain}p{margin:10px}small{color:#222}</style><h1>Maurya Bhojnalaya</h1><p>घर जैसा स्वाद</p><h2>खाने की मूल्य सूची</h2><img src="${qr}" alt="QR code"><h2>स्कैन करें, मेन्यू देखें</h2><p>1. कैमरा खोलें। 2. QR कोड स्कैन करें। 3. लिंक पर दबाएँ।</p><p>स्कैन नहीं हो रहा? यह वेबसाइट खोलें:<br><b>mauryadhaba.pages.dev</b></p><small>सहायता के लिए काउंटर पर संपर्क करें।</small></html>`);
+    page.document.close();page.onload=()=>page.print();
   }
   async function downloadPoster() {
     await generateQr();
@@ -372,27 +387,27 @@
     canvas.width = 1200;
     canvas.height = 1600;
     const c = canvas.getContext("2d")!;
-    c.fillStyle = "#fff1df";
+    c.fillStyle = "#ffffff";
     c.fillRect(0, 0, 1200, 1600);
-    c.strokeStyle = "#ba804a";
+    c.strokeStyle = "#064e3b";
     c.lineWidth = 5;
     c.strokeRect(45, 45, 1110, 1510);
-    c.fillStyle = "#54152e";
+    c.fillStyle = "#064e3b";
     c.textAlign = "center";
     c.font = "bold 88px Georgia";
-    c.fillText("Maurya Dhaba", 600, 210);
+    c.fillText("Maurya Bhojnalaya", 600, 210);
     c.font = "44px sans-serif";
     c.fillText("घर जैसा स्वाद", 600, 290);
     c.font = "38px sans-serif";
-    c.fillText("Scan to View Menu & Order", 600, 400);
+    c.fillText("खाने की मूल्य सूची", 600, 400);
     const img = new Image();
     img.src = qr;
     await img.decode();
     c.drawImage(img, 250, 470, 700, 700);
     c.font = "34px sans-serif";
-    c.fillText("मेन्यू देखने और ऑर्डर करने के लिए स्कैन करें।", 600, 1280);
+    c.fillText("स्कैन करें, मेन्यू देखें", 600, 1280);
     c.font = "26px sans-serif";
-    c.fillText("Dine In · Parcel · Pay at Counter", 600, 1390);
+    c.fillText("mauryadhaba.pages.dev", 600, 1390);
     const a = document.createElement("a");
     a.download = "Maurya-Dhaba-QR-Poster.png";
     a.href = canvas.toDataURL("image/png");
@@ -813,7 +828,7 @@
             role="group"
             aria-label="Settings sections"
           >
-            {#each [{ id: "general", label: "धाबा", icon: "home" }, { id: "sound", label: "आवाज़", icon: "bell" }, { id: "qr", label: "QR कोड", icon: "grid" }, { id: "account", label: "खाता", icon: "user" }] as section}<button
+            {#each [{ id: "general", label: "धाबा", icon: "home" }, { id: "digital", label: "डिजिटल मेन्यू", icon: "bowl" }, { id: "sound", label: "आवाज़", icon: "bell" }, { id: "qr", label: "QR कोड", icon: "grid" }, { id: "account", label: "खाता", icon: "user" }] as section}<button
                 class:active={settingsSection === section.id}
                 aria-pressed={settingsSection === section.id}
                 onclick={() => (settingsSection = section.id)}
@@ -863,6 +878,18 @@
                     max="365"
                   />
                 </label>
+              </section>
+              <section class="settings-card" hidden={settingsSection !== "digital"}>
+                <h2>डिजिटल मेन्यू / Digital Menu</h2>
+                <p><a href="/" target="_blank" rel="noopener">मेन्यू खोलें / Preview Digital Menu ↗</a> · <a href="/display" target="_blank" rel="noopener">Digital Display ↗</a></p>
+                <p class="settings-intro">Public URL: {settings.publicUrl}</p>
+                {#each [{key:"orderingLink",label:"ऑनलाइन ऑर्डर लिंक दिखाएँ"},{key:"showPhotos",label:"खाने की तस्वीरें दिखाएँ"},{key:"showUnavailable",label:"अनुपलब्ध आइटम दिखाएँ"},{key:"welcome",label:"स्वागत पॉपअप दिखाएँ"}] as option}
+                  <div class="setting-toggle"><strong>{option.label}</strong><button type="button" class="switch" class:on={(settings.digitalMenu||defaultDigitalMenu)[option.key as "welcome"]} role="switch" aria-label={option.label} aria-checked={(settings.digitalMenu||defaultDigitalMenu)[option.key as "welcome"]} onclick={()=>(settings={...settings,digitalMenu:{...defaultDigitalMenu,...settings.digitalMenu,[option.key]:!(settings.digitalMenu||defaultDigitalMenu)[option.key as "welcome"]}})}><i></i></button></div>
+                {/each}
+                <label class="setting-field">Restaurant display name<input value={(settings.digitalMenu||defaultDigitalMenu).displayName} oninput={e=>settings={...settings,digitalMenu:{...defaultDigitalMenu,...settings.digitalMenu,displayName:e.currentTarget.value}}} maxlength="70"/></label>
+                <label class="setting-field">Tagline<input value={(settings.digitalMenu||defaultDigitalMenu).tagline} oninput={e=>settings={...settings,digitalMenu:{...defaultDigitalMenu,...settings.digitalMenu,tagline:e.currentTarget.value}}} maxlength="70"/></label>
+                <label class="setting-field">Welcome message<input value={(settings.digitalMenu||defaultDigitalMenu).welcomeMessage} oninput={e=>settings={...settings,digitalMenu:{...defaultDigitalMenu,...settings.digitalMenu,welcomeMessage:e.currentTarget.value}}} maxlength="180"/></label>
+                <p><a href="/?print=1" target="_blank" rel="noopener">Print food price list ↗</a></p>
               </section>
               <section
                 class="settings-card"
@@ -955,7 +982,7 @@
               <button
                 class="gold-button full"
                 type="submit"
-                hidden={!["general", "sound"].includes(settingsSection)}
+                hidden={!["general", "digital", "sound"].includes(settingsSection)}
               >
                 <Icon name="check" size={18} /> सेटिंग्स सहेजें
               </button>
@@ -979,6 +1006,9 @@
                 >
                   <Icon name="download" size={18} /> QR पोस्टर डाउनलोड करें
                 </button>
+                <button type="button" onclick={downloadQr}>Download QR PNG</button>
+                <button type="button" onclick={downloadQrSvg}>Download QR SVG</button>
+                <button type="button" onclick={printStandee}>Print QR standee</button>
                 <p class="settings-intro">
                   Set the final public HTTPS menu URL, save settings, then print
                   your poster.

@@ -2,7 +2,13 @@ export type Variant = {name:string;price:number};
 export type MenuItem = {id:string;name:string;hindi:string;category:string;description:string;image:string;available:boolean;variants:Variant[];badge?:string};
 export type CartLine = {itemId:string;variant:string;quantity:number;price:number;name:string;hindi:string;image:string};
 export type Order = {id:string;tracking:string;token:string;name:string;mobile?:string;dining:string;table:string;note:string;lines:CartLine[];total:number;status:'pending'|'preparing'|'completed'|'rejected';createdAt:string};
-export type Settings = {ordering:boolean;dineIn:boolean;parcel:boolean;tableRequired:boolean;publicUrl:string;retentionDays:number};
+export type Settings = {ordering:boolean;dineIn:boolean;parcel:boolean;tableRequired:boolean;publicUrl:string;retentionDays:number;digitalMenu?:{orderingLink:boolean;showPhotos:boolean;showUnavailable:boolean;welcome:boolean;welcomeMessage:string;displayName:string;tagline:string}};
+export const defaultDigitalMenu = {orderingLink:true,showPhotos:false,showUnavailable:false,welcome:true,welcomeMessage:'आपका हार्दिक स्वागत है।',displayName:'Maurya Bhojnalaya',tagline:'घर जैसा स्वाद'};
+export const publicPriceList = (items:MenuItem[], settings:Settings) => ({
+  items:items.map(({id,name,hindi,category,available,variants,image})=>({id,name,hindi,category,available,variants,...(settings.digitalMenu?.showPhotos?{image}:{})})),
+  settings:{ordering:settings.ordering,publicUrl:settings.publicUrl,digitalMenu:{...defaultDigitalMenu,...settings.digitalMenu}},
+  updatedAt:new Date().toISOString()
+});
 export const categories=['All','Dal & Sabji','Rice','Roti','Drinks'];
 export const categoryHindi:Record<string,string>={'All':'सभी','Dal & Sabji':'दाल और सब्ज़ी','Rice':'चावल','Roti':'रोटी','Drinks':'पेय पदार्थ'};
 const portions=[{name:'Quarter',price:2500},{name:'Half',price:5000},{name:'Full',price:10000}];
