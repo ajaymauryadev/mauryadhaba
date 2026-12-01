@@ -23,7 +23,7 @@
     setupKey = $state(""),
     error = $state(""),
     busy = $state(false),
-    tab = $state("dashboard"),
+    tab = $state(new URLSearchParams(location.search).get("tab") === "orders" ? "orders" : "dashboard"),
     hindi = $state(localStorage.getItem("dhaba-owner-language") !== "en"),
     settingsSection = $state("general"),
     filter = $state("pending"),
@@ -59,6 +59,9 @@
     duration = $state(Number(localStorage.getItem("counter-duration") || 30)),
     vibration = $state(true),
     customAudio = $state(""),
+    pushEnabled = $state(false),
+    pushBusy = $state(false),
+    pushMessage = $state(""),
     socket: Socket,
     ctx: AudioContext | undefined,
     timer: ReturnType<typeof setInterval> | undefined,
@@ -168,6 +171,7 @@
   async function connect() {
     await load();
     orders.forEach(o => seen.add(o.id));
+    void refreshPushStatus();
     if (cloudflare) return;
     const { io } = await import("socket.io-client");
     socket?.disconnect();
@@ -455,9 +459,49 @@
     socket?.disconnect();
     stopRing();
   }
+  const pushSupported = "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
+  async function refreshPushStatus() {
+    if (!pushSupported || Notification.permission !== "granted") { pushEnabled = false; return; }
+    try { pushEnabled = !!(await (await navigator.serviceWorker.ready).pushManager.getSubscription()); }
+    catch { pushEnabled = false; }
+  }
+  function vapidBytes(value: string) {
+    const padded = value.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(value.length / 4) * 4, "=");
+    return Uint8Array.from(atob(padded), char => char.charCodeAt(0));
+  }
+  async function enablePush() {
+    pushMessage = "";
+    if (!pushSupported) { pushMessage = "यह फ़ोन या ब्राउज़र Web Push नहीं चला सकता।"; return; }
+    pushBusy = true;
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") throw new Error("फ़ोन की notification permission चालू करें।");
+      const { publicKey } = await api("/owner/push-key");
+      if (!publicKey) throw new Error("Server पर push notifications उपलब्ध नहीं हैं।");
+      const registration = await navigator.serviceWorker.ready;
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: vapidBytes(publicKey) });
+      await api("/owner/push-subscriptions", "POST", subscription.toJSON());
+      pushEnabled = true;
+      pushMessage = "चालू है। ऐप बंद और फ़ोन लॉक होने पर भी नए ऑर्डर की notification आएगी।";
+    } catch (e) { pushMessage = e instanceof Error ? e.message : "Notification चालू नहीं हो पाई।"; }
+    finally { pushBusy = false; }
+  }
+  async function disablePush() {
+    pushBusy = true;
+    try {
+      const subscription = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+      if (subscription) { await api("/owner/push-subscriptions", "DELETE", { endpoint: subscription.endpoint }); await subscription.unsubscribe(); }
+      pushEnabled = false;
+      pushMessage = "इस फ़ोन पर order notifications बंद हैं।";
+    } catch (e) { pushMessage = e instanceof Error ? e.message : "Notification बंद नहीं हो पाई।"; }
+    finally { pushBusy = false; }
+  }
   onMount(() => {
     const suppressInstallPrompt = (event: Event) => event.preventDefault();
     window.addEventListener("beforeinstallprompt", suppressInstallPrompt);
+    const openOrders = (event: MessageEvent) => { if (event.data?.type === "open-orders") tab = "orders"; };
+    navigator.serviceWorker?.addEventListener("message", openOrders);
     api("/owner/session")
       .then(async (s) => {
         setup = s.setup;
@@ -486,6 +530,7 @@
       window.removeEventListener("online", update);
       window.removeEventListener("offline", update);
       window.removeEventListener("beforeinstallprompt", suppressInstallPrompt);
+      navigator.serviceWorker?.removeEventListener("message", openOrders);
     };
   });
 </script>
@@ -1001,10 +1046,10 @@
                     बंद करें
                   </button>
                 </div>
-                <p class="settings-intro">
-                  Keep the counter open to hear order alerts. Background and
-                  locked-screen notifications require Android integration.
-                </p>
+                <div class="push-setting"><strong>फ़ोन लॉक होने पर ऑर्डर notification</strong><p class="settings-intro">इसे इस फ़ोन पर एक बार चालू करें। फ़ोन की notification अनुमति ज़रूरी है। आवाज़ और vibration फ़ोन की सेटिंग पर निर्भर हैं।</p>
+                  <button type="button" class="wine-button" disabled={pushBusy || !pushSupported} onclick={pushEnabled ? disablePush : enablePush}>{pushBusy ? "कृपया रुकें…" : pushEnabled ? "इस फ़ोन पर बंद करें" : "इस फ़ोन पर चालू करें"}</button>
+                  {#if pushMessage}<p class="settings-intro" role="status">{pushMessage}</p>{/if}
+                </div>
               </section>
               <button
                 class="gold-button full"

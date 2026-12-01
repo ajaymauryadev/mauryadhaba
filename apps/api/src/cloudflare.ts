@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { seedMenu, publicPriceList, type MenuItem, type Order, type Settings } from "../../../packages/shared/menu";
 import { orderSchema, priceOrder, totalOf } from "./domain";
+import { buildPushPayload, type PushSubscription } from "@block65/webcrypto-web-push";
 
-type Env = { DB: any; SETUP_KEY: string };
+type Env = { DB: any; SETUP_KEY: string; VAPID_PUBLIC_KEY?: string; VAPID_PRIVATE_KEY?: string; VAPID_SUBJECT?: string };
 type Owner = { username: string; salt: string; hash: string };
 type StoredOrder = Omit<Order, "token" | "status">;
 type OrderRow = { sequence: number; data: string; status: Order["status"]; request_hash: string };
@@ -87,7 +88,21 @@ async function allowed(db: any, request: Request, action: string, windowMs: numb
   return row.count <= limit;
 }
 
-export async function handleApi(request: Request, env: Env): Promise<Response> {
+async function notifyOwners(db: any, env: Env, token: string, table: string | undefined) {
+  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY || !env.VAPID_SUBJECT) return;
+  const rows = await db.prepare("SELECT endpoint,subscription FROM push_subscriptions ORDER BY created_at DESC LIMIT 20").all() as { results: { endpoint: string; subscription: string }[] };
+  await Promise.allSettled(rows.results.map(async row => {
+    const subscription = JSON.parse(row.subscription) as PushSubscription;
+    const payload = await buildPushPayload({ data: { token, table: table || "", url: "/admin/?tab=orders" }, options: { ttl: 3600, urgency: "high" } }, subscription, {
+      subject: env.VAPID_SUBJECT, publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY,
+    });
+    const result = await fetch(subscription.endpoint, payload);
+    if (result.status === 404 || result.status === 410) await db.prepare("DELETE FROM push_subscriptions WHERE endpoint=?").bind(row.endpoint).run();
+    else if (!result.ok) console.error("Push delivery failed", result.status);
+  }));
+}
+
+export async function handleApi(request: Request, env: Env, waitUntil?: (promise: Promise<unknown>) => void): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname;
   const method = request.method;
@@ -132,7 +147,10 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       try {
         const result = await db.prepare("INSERT INTO orders(id,tracking,idempotency,request_hash,data,status,created_at) VALUES (?,?,?,?,?,'pending',?)")
           .bind(order.id, order.tracking, key, hash, JSON.stringify(order), order.createdAt).run();
-        return json(publicOrder({ ...order, token: "#" + String(result.meta.last_row_id).padStart(4, "0"), status: "pending" }), 201);
+        const token = "#" + String(result.meta.last_row_id).padStart(4, "0");
+        const push = notifyOwners(db, env, token, order.table).catch(e => console.error("Push delivery failed", e));
+        if (waitUntil) waitUntil(push); else await push;
+        return json(publicOrder({ ...order, token, status: "pending" }), 201);
       } catch (e) {
         const existing = await db.prepare("SELECT sequence,data,status,request_hash FROM orders WHERE idempotency=?").bind(key).first() as OrderRow | null;
         if (existing && existing.request_hash === hash) return json(publicOrder(orderFromRow(existing)), 201);
@@ -166,6 +184,19 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       return json({ ok: true }, 200, { "Set-Cookie": sessionCookie(token) });
     }
     if (path.startsWith("/api/owner/") && !(await authorized(request, db))) return error("Please sign in to the counter.", 401);
+    if (method === "GET" && path === "/api/owner/push-key") return json({ publicKey: env.VAPID_PUBLIC_KEY || "" });
+    if (method === "POST" && path === "/api/owner/push-subscriptions") {
+      if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return error("Push notifications are not configured.", 503);
+      const subscription = z.object({ endpoint: z.url().refine(v => v.startsWith("https://")), expirationTime: z.number().nullable().optional(), keys: z.object({ p256dh: z.string().min(40), auth: z.string().min(15) }) }).parse(await body(request));
+      await db.prepare("INSERT INTO push_subscriptions(endpoint,subscription,created_at) VALUES (?,?,?) ON CONFLICT(endpoint) DO UPDATE SET subscription=excluded.subscription,created_at=excluded.created_at")
+        .bind(subscription.endpoint, JSON.stringify(subscription), new Date().toISOString()).run();
+      return json({ ok: true });
+    }
+    if (method === "DELETE" && path === "/api/owner/push-subscriptions") {
+      const endpoint = z.object({ endpoint: z.url() }).parse(await body(request)).endpoint;
+      await db.prepare("DELETE FROM push_subscriptions WHERE endpoint=?").bind(endpoint).run();
+      return json({ ok: true });
+    }
     if (method === "POST" && path === "/api/owner/logout") {
       await db.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha256(cookie(request))).run();
       return json({ ok: true }, 200, { "Set-Cookie": "dhaba_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0" });

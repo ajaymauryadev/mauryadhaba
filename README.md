@@ -11,7 +11,9 @@ node scripts/build-cloudflare.mjs
 npx wrangler pages deploy dist/customer --project-name mauryadhaba --branch main
 ```
 
-The printable customer QR is in `docs/customer-menu-qr.png`. Keep it pointed at the stable `pages.dev` domain or your eventual custom domain. Cloudflare production uses five-second owner polling for new orders and 15-second customer order-status polling; the browser must stay open for sound alerts.
+The printable customer QR is in `docs/customer-menu-qr.png`. Keep it pointed at the stable `pages.dev` domain or your eventual custom domain. Cloudflare production uses five-second owner polling for the open counter and Web Push for background order notifications. In the installed admin app, sign in, open Settings → Sound & notifications, and tap “इस फ़ोन पर चालू करें” once on each phone. Allow notifications in the phone prompt. The phone controls notification sound, vibration, Focus/Do Not Disturb, and lock-screen display; the 30-second in-app bell only runs while the counter is open. On iPhone, add the admin URL to the Home Screen before enabling notifications.
+
+Push delivery uses the `push_subscriptions` D1 table and the Pages production secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` (a `mailto:` address). Apply D1 migrations before deploying. Keep the private key secret and stable: replacing it requires each phone to subscribe again.
 
 ## Run locally
 
