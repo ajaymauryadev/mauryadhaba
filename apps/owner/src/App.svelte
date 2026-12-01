@@ -20,7 +20,7 @@
   };
   let installPrompt = $state<InstallPromptEvent | null>(null),
     installHelp = $state(false),
-    installed = $state(window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
+    installed = $state(localStorage.getItem("dhaba-owner-installed") === "1" || window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
   let authenticated = $state(false),
     loading = $state(true),
@@ -464,7 +464,10 @@
     installPrompt = null;
     try {
       await prompt.prompt();
-      if ((await prompt.userChoice).outcome === "accepted") installed = true;
+      if ((await prompt.userChoice).outcome === "accepted") {
+        installed = true;
+        localStorage.setItem("dhaba-owner-installed", "1");
+      }
     } catch {
       installHelp = true;
     }
@@ -472,12 +475,15 @@
   onMount(() => {
     const onInstallPrompt = (event: Event) => {
       event.preventDefault();
+      installed = false;
+      localStorage.removeItem("dhaba-owner-installed");
       installPrompt = event as InstallPromptEvent;
     };
     const onInstalled = () => {
       installed = true;
       installPrompt = null;
       installHelp = false;
+      localStorage.setItem("dhaba-owner-installed", "1");
     };
     window.addEventListener("beforeinstallprompt", onInstallPrompt);
     window.addEventListener("appinstalled", onInstalled);

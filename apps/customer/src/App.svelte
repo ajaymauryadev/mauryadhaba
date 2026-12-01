@@ -22,7 +22,7 @@
   };
   let installPrompt = $state<InstallPromptEvent | null>(null);
   let installOffer = $state(false);
-  let installed = $state(window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
+  let installed = $state(localStorage.getItem("dhaba-install-completed") === "1" || window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
   let installButton = $state<HTMLButtonElement>();
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
   let menu = $state<MenuItem[]>(seedMenu),
@@ -110,7 +110,8 @@
     offerInstall();
   }
   function offerInstall() {
-    if (installed || localStorage.getItem("dhaba-install-dismissed") === "1") return;
+    if (installed || localStorage.getItem("dhaba-install-shown") === "1" || localStorage.getItem("dhaba-install-dismissed") === "1") return;
+    localStorage.setItem("dhaba-install-shown", "1");
     installOffer = true;
     tick().then(() => installButton?.focus());
   }
@@ -125,7 +126,10 @@
     try {
       await prompt.prompt();
       const choice = await prompt.userChoice;
-      if (choice.outcome === "accepted") installed = true;
+      if (choice.outcome === "accepted") {
+        installed = true;
+        localStorage.setItem("dhaba-install-completed", "1");
+      }
       dismissInstall();
     } catch {
       installOffer = true;
@@ -301,10 +305,18 @@
     window.addEventListener("popstate", onPopState);
     const onInstallPrompt = (event: Event) => {
       event.preventDefault();
+      installed = false;
+      localStorage.removeItem("dhaba-install-completed");
       installPrompt = event as InstallPromptEvent;
       if (!welcome) offerInstall();
     };
-    const onInstalled = () => { installed = true; installOffer = false; installPrompt = null; };
+    const onInstalled = () => {
+      installed = true;
+      installOffer = false;
+      installPrompt = null;
+      localStorage.setItem("dhaba-install-completed", "1");
+      localStorage.setItem("dhaba-install-shown", "1");
+    };
     window.addEventListener("beforeinstallprompt", onInstallPrompt);
     window.addEventListener("appinstalled", onInstalled);
     if (welcome) tick().then(() => dismissButton?.focus());
